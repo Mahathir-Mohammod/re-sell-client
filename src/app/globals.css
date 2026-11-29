@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Studio typefaces, self-hosted (see public/studio/FONT-LICENSES.txt). */
+@font-face {
+  font-family: "Studio Sans";
+  src: url("/studio/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Studio Display";
+  src: url("/studio/space-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --color-brand-50: #ecfdf5;
   --color-brand-100: #d1fae5;
@@ -43,6 +62,127 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
+}
+
+/* --------------------------------------------------------------------------
+   Studio surfaces: scoped tokens so the storefront can match the approved
+   reference without changing the rest of the app's palette.
+   -------------------------------------------------------------------------- */
+.studio-surface {
+  --studio-paper: #f6f5ef;
+  --studio-ink: #1b1d19;
+  --studio-line: #dadbd0;
+  --studio-muted: #595c50;
+  --studio-acid: #d2fc52;
+  --studio-acid-ink: #1b1d19;
+  --studio-olive: #4e5640;
+  background-color: var(--studio-paper);
+  color: var(--studio-ink);
+  font-family: "Studio Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark .studio-surface {
+  --studio-paper: #171914;
+  --studio-ink: #f6f5ef;
+  --studio-line: #2c3026;
+  --studio-muted: #bdbfb2;
+}
+
+.studio-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 52px;
+}
+
+@media (max-width: 1100px) {
+  .studio-wrap {
+    padding-inline: 32px;
+  }
+}
+
+@media (max-width: 820px) {
+  .studio-wrap {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width: 660px) {
+  .studio-wrap {
+    padding-inline: 16px;
+  }
+}
+
+.studio-display {
+  font-family: "Studio Display", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.studio-label {
+  font-family: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.studio-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding-inline: 17px;
+  border: 1px solid var(--studio-ink);
+  border-radius: 100px;
+  background-color: transparent;
+  color: var(--studio-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.studio-pill:hover {
+  background-color: var(--studio-acid);
+}
+
+.studio-pill-acid {
+  border-color: transparent;
+  background-color: var(--studio-acid);
+  color: var(--studio-acid-ink);
+}
+
+.studio-pill-acid:hover {
+  background-color: #e1ff8a;
+}
+
+.studio-pill:focus-visible,
+.studio-pill-acid:focus-visible,
+.studio-surface a:focus-visible,
+.studio-surface button:focus-visible {
+  outline: 2px solid var(--studio-ink);
+  outline-offset: 2px;
+}
+
+.studio-pill-acid:focus-visible {
+  outline-color: var(--studio-acid-ink);
+}
+
+/* Graphite band used by the footer, in light and dark alike. */
+.studio-graphite {
+  background-color: #1b1d19;
+  color: #f6f5ef;
+}
+
+/* Lime brand mark. */
+.studio-mark {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background-color: #d2fc52;
+  color: #1b1d19;
 }
 
 @media (prefers-reduced-motion: reduce) {
