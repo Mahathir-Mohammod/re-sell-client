@@ -31,6 +31,17 @@ export const fetchFeatured = async (limit = 8) =>
 
 export const fetchCategories = async () =>
   (await api.get("/api/categories")).data.data;
+
+// Read-only asking-price guide. `excludeId` is only sent when actually known.
+export const fetchResalePriceGuide = async (params, { signal } = {}) => {
+  const { excludeId, ...rest } = params ?? {};
+  return (
+    await api.get("/api/products/price-guide", {
+      params: { ...rest, ...(excludeId ? { excludeId } : {}) },
+      signal,
+    })
+  ).data.data;
+};
 // --- seller endpoints (JWT attached by the axios interceptor) ---
 
 export const fetchMyProducts = async (params) =>

@@ -2,14 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
-import { createProduct, updateProduct, uploadImage } from "@/lib/api/products";
+import { createProduct, fetchResalePriceGuide, updateProduct, uploadImage } from "@/lib/api/products";
 import { CONDITIONS } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
+import { ResalePricePanel } from "@/components/products/ResalePricePanel";
 
 const schema = z.object({
   title: z.string().trim().min(3, "At least 3 characters").max(120),
@@ -30,6 +32,8 @@ export function ProductForm({ categories = [], product, onDone }) {
   const [images, setImages] = useState(product?.images ?? []);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState("");
+  // The tuple the seller explicitly asked about; null until they press the button.
+  const [requested, setRequested] = useState(null);
 
   const defaults = useMemo(
     () => ({
@@ -46,9 +50,41 @@ export function ProductForm({ categories = [], product, onDone }) {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: defaults });
+
+  // Only the fields the guide depends on; the price input itself is never written.
+  const watched = useWatch({ control, name: ["title", "category", "condition", "price"] });
+  const [title, category, condition, watchedPrice] = watched ?? [];
+  const excludeId = product?._id ?? null;
+  const canCheck = Boolean(title && title.trim().length >= 3 && category && condition);
+
+  const guideQuery = useQuery({
+    queryKey: ["resale-price", requested?.title, requested?.category, requested?.condition, requested?.excludeId ?? ""],
+    queryFn: ({ signal }) => fetchResalePriceGuide(requested, { signal }),
+    enabled: Boolean(requested),
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  // A result is only shown while the form still matches what was asked for; editing a
+  // field hides it without clearing the input or firing another request.
+  const matchesRequest =
+    Boolean(requested) &&
+    requested.title === title &&
+    requested.category === category &&
+    requested.condition === condition &&
+    requested.excludeId === excludeId;
+
+  const checkPrices = () => {
+    if (!canCheck) return;
+    const current = { title: title.trim(), category, condition, excludeId };
+    // Same tuple again re-runs the read; nothing is auto-filled or auto-submitted.
+    if (matchesRequest) guideQuery.refetch();
+    else setRequested(current);
+  };
 
   const onFiles = async (files) => {
     setImageError("");
@@ -152,6 +188,30 @@ export function ProductForm({ categories = [], product, onDone }) {
           <label htmlFor="price" className="text-sm font-medium">Price (USD)</label>
           <input id="price" type="number" step="0.01" min="0" className={field} {...register("price")} />
           {errors.price && <p className="text-xs text-red-600">{errors.price.message}</p>}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={checkPrices}
+              disabled={!canCheck || guideQuery.isFetching}
+              className="rounded-xl border border-ink-200 px-3 py-2 text-xs font-semibold hover:bg-ink-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-ink-700 dark:hover:bg-ink-800"
+            >
+              {guideQuery.isFetching ? "Checking…" : "Check similar prices"}
+            </button>
+            {!canCheck && (
+              <p className="mt-1 text-xs text-ink-400">Add a title, category and condition to check prices.</p>
+            )}
+          </div>
+          {matchesRequest && (
+            <div className="pt-2">
+              <ResalePricePanel
+                guide={guideQuery.data}
+                price={watchedPrice}
+                mode="seller"
+                busy={guideQuery.isFetching}
+                failed={guideQuery.isError}
+              />
+            </div>
+          )}
         </div>
 
         <div className="space-y-1.5">
