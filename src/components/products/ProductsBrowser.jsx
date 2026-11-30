@@ -3,9 +3,19 @@
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import { fetchProducts, productQuery } from "@/lib/api/products";
+import {
+  changeComparison,
+  getComparisonServerSnapshot,
+  getComparisonSnapshot,
+  subscribeComparison,
+  toggleComparisonId,
+} from "@/lib/comparisonStore";
 import { CONDITIONS, SORTS } from "@/lib/constants";
 import { ProductGrid } from "./ProductGrid";
+import { CompareTray } from "./CompareTray";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -17,6 +27,27 @@ export function ProductsBrowser({ initialData, categories = [] }) {
   const query = productQuery(searchParams);
   const page = query.page;
   const filters = query;
+
+  // SSR gets a constant empty list, then hydrates from storage. Selection is kept in
+  // localStorage, so it survives query, pagination and reload changes.
+  const compareIds = useSyncExternalStore(
+    subscribeComparison,
+    getComparisonSnapshot,
+    getComparisonServerSnapshot
+  );
+
+  const onCompare = (productId) => {
+    const outcome = changeComparison(productId);
+    if (outcome === "full") toast.info("Compare up to 3 listings");
+  };
+
+  // Only remove when the id is still selected in the latest snapshot.
+  const onRemove = (productId) => {
+    const latest = getComparisonSnapshot();
+    if (!latest.includes(productId)) return;
+    const { outcome } = toggleComparisonId(latest, productId);
+    if (outcome === "removed") changeComparison(productId);
+  };
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["products", query],
@@ -38,7 +69,12 @@ export function ProductsBrowser({ initialData, categories = [] }) {
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div
+      className={cn(
+        "grid gap-8 lg:grid-cols-[260px_1fr]",
+        compareIds.length > 0 && "pb-24"
+      )}
+    >
       <aside className="space-y-6">
         <form
           onSubmit={(e) => {
@@ -51,14 +87,20 @@ export function ProductsBrowser({ initialData, categories = [] }) {
             Search
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
             <input
               id="search"
               name="search"
               defaultValue={filters.search ?? ""}
               placeholder="e.g. laptop"
-              className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-900"
+              className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-3 pr-10 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-900"
             />
+            <button
+              type="submit"
+              aria-label="Search listings"
+              className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800"
+            >
+              <Search className="size-4" aria-hidden />
+            </button>
           </div>
         </form>
 
@@ -94,9 +136,18 @@ export function ProductsBrowser({ initialData, categories = [] }) {
 
         <form
           onSubmit={(e) => {
+            e.preventDefault();
             const form = new FormData(e.currentTarget);
-            setParam("minPrice", form.get("minPrice"));
-            setParam("maxPrice", form.get("maxPrice"));
+            // One push for both bounds so a filter change never reloads twice.
+            const next = new URLSearchParams(searchParams.toString());
+            for (const key of ["minPrice", "maxPrice"]) {
+              const raw = String(form.get(key) ?? "").trim();
+              if (raw) next.set(key, raw);
+              else next.delete(key);
+            }
+            next.delete("page");
+            const qs = next.toString();
+            router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
           }}
           className="space-y-2"
         >
@@ -174,7 +225,12 @@ export function ProductsBrowser({ initialData, categories = [] }) {
             }
           />
         ) : (
-          <ProductGrid products={data?.items} isLoading={isLoading} />
+          <ProductGrid
+            products={data?.items}
+            isLoading={isLoading}
+            compareIds={compareIds}
+            onCompare={onCompare}
+          />
         )}
 
         {data?.meta && data.meta.totalPages > 1 && (
@@ -201,6 +257,9 @@ export function ProductsBrowser({ initialData, categories = [] }) {
           </nav>
         )}
       </section>
+
+      {/* Reserve space so the fixed tray never covers the last row or pagination. */}
+      <CompareTray ids={compareIds} onRemove={onRemove} />
     </div>
   );
 }

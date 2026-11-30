@@ -38,7 +38,7 @@ export function safeCardImage(src) {
   }
 }
 
-export function ProductCard({ product, animate = true }) {
+export function ProductCard({ product, animate = true, isCompared = false, onCompare }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
   const hydrated = useHydrated();
@@ -111,6 +111,24 @@ export function ProductCard({ product, animate = true }) {
             </span>
           )}
         </div>
+
+        {/* Independent control: below the title/price, outside both product links and
+            clear of the wishlist button. Only in comparison-enabled grids. */}
+        {onCompare && (product.stock > 0 || isCompared) && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onCompare();
+            }}
+            aria-pressed={isCompared}
+            aria-label={`${isCompared ? "Remove" : "Add"} ${product.title} ${isCompared ? "from" : "to"} comparison`}
+            className="mt-1 self-start rounded-full border border-[var(--studio-line)] px-2.5 py-1 text-[11px] font-bold hover:bg-[var(--studio-acid)] hover:text-[#1b1d19] aria-pressed:bg-[var(--studio-acid)] aria-pressed:text-[#1b1d19]"
+          >
+            {isCompared ? "Comparing ✓" : "Compare"}
+          </button>
+        )}
       </div>
     </motion.article>
   );
