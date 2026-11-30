@@ -4,9 +4,10 @@ import { useDeferredValue, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
-import { fetchSellerOrders, updateSellerOrderStatus } from "@/lib/api/seller";
+import { fetchSellerOrder, fetchSellerOrders, updateSellerOrderStatus } from "@/lib/api/seller";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { OrdersTable } from "@/components/dashboard/OrdersTable";
+import { OrderTimeline } from "@/components/dashboard/OrderTimeline";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ACTION_LABEL, ORDER_STATUS, PAYMENT_STATUS, sellerNextStatuses } from "@/lib/orderStatus";
@@ -20,6 +21,7 @@ function ManageOrders() {
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
   const [confirming, setConfirming] = useState(null);
+  const [timelineId, setTimelineId] = useState(null);
   const deferredSearch = useDeferredValue(search.trim());
 
   const { data, isLoading } = useQuery({
@@ -36,9 +38,17 @@ function ManageOrders() {
   const move = useMutation({
     mutationFn: ({ id, next }) => updateSellerOrderStatus(id, next),
     onSuccess: (order, vars) => {
-      toast.success(vars.next === "rejected" ? "Order rejected and refunded" : `Order moved to ${order.orderStatus}`);
+      // the mutation response does not guarantee an updated history, so refetch it
+      toast.success(
+        vars.next === "rejected"
+          ? order.paymentStatus === "refunded"
+            ? "Order rejected and refunded"
+            : "Order rejected"
+          : `Order moved to ${order.orderStatus}`
+      );
       setConfirming(null);
       queryClient.invalidateQueries({ queryKey: ["seller-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["seller-order", vars.id] });
       queryClient.invalidateQueries({ queryKey: ["seller-stats"] });
       queryClient.invalidateQueries({ queryKey: ["seller-analytics"] });
     },
@@ -46,6 +56,16 @@ function ManageOrders() {
   });
 
   const orders = data?.items ?? [];
+  // A selection that is no longer in the filtered results simply stops showing.
+  const selectedVisible = Boolean(timelineId) && orders.some((order) => order._id === timelineId);
+  const selectedId = selectedVisible ? timelineId : null;
+
+  const detail = useQuery({
+    queryKey: ["seller-order", selectedId],
+    queryFn: () => fetchSellerOrder(selectedId),
+    enabled: Boolean(selectedId),
+    retry: false,
+  });
 
   return (
     <div>
@@ -102,8 +122,18 @@ function ManageOrders() {
         <OrdersTable
           orders={orders}
           party="buyer"
-          actions={(order) =>
-            sellerNextStatuses(order).map((next) => {
+          actions={(order) => [
+            <button
+              key="timeline"
+              type="button"
+              aria-expanded={selectedId === order._id}
+              aria-controls="seller-order-timeline"
+              onClick={() => setTimelineId((current) => (current === order._id ? null : order._id))}
+              className="rounded-xl border border-ink-200 px-2.5 py-1.5 text-xs font-semibold hover:bg-ink-100 dark:border-ink-700 dark:hover:bg-ink-800"
+            >
+              {selectedId === order._id ? "Hide timeline" : "View timeline"}
+            </button>,
+            ...sellerNextStatuses(order).map((next) => {
               const busy = move.isPending && move.variables?.id === order._id;
               // rejecting a paid order triggers a refund, so ask first
               if (next === "rejected") {
@@ -138,9 +168,40 @@ function ManageOrders() {
                   {ACTION_LABEL[next] ?? next}
                 </Button>
               );
-            })
-          }
+            }),
+          ]}
         />
+      )}
+
+      {/* Below the list so both the table and card layouts stay intact. */}
+      {selectedId && (
+        <section id="seller-order-timeline" aria-label="Selected order timeline" className="mt-6">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold">
+              Timeline · order #{selectedId.slice(-6).toUpperCase()}
+            </p>
+            <button
+              type="button"
+              onClick={() => setTimelineId(null)}
+              className="text-sm font-medium text-brand-700 hover:underline"
+            >
+              Close timeline
+            </button>
+          </div>
+
+          {detail.isLoading ? (
+            <div className="h-32 animate-pulse rounded-2xl bg-ink-100 dark:bg-ink-800" />
+          ) : detail.isError ? (
+            <div className="rounded-2xl border border-dashed border-ink-200 p-6 text-center dark:border-ink-800">
+              <p className="text-sm text-ink-500">Could not load this order&apos;s timeline.</p>
+              <Button size="sm" variant="outline" className="mt-3" onClick={() => detail.refetch()}>
+                Retry
+              </Button>
+            </div>
+          ) : (
+            <OrderTimeline order={detail.data} />
+          )}
+        </section>
       )}
 
       {confirming && (

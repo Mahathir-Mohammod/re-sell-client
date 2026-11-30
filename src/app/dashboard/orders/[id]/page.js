@@ -7,10 +7,19 @@ import { ArrowLeft, MapPin, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { cancelOrder, fetchOrder } from "@/lib/api/orders";
 import { RequireAuth } from "@/components/auth/RequireAuth";
+import { OrderTimeline } from "@/components/dashboard/OrderTimeline";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { ORDER_FLOW, STATUS_TONE, canBuyerCancel } from "@/lib/orderStatus";
+import { STATUS_TONE, canBuyerCancel } from "@/lib/orderStatus";
 import { formatDate, formatPrice } from "@/lib/utils";
+
+// Real orders without a transaction id still get an honest payment line.
+const PAYMENT_LINE = {
+  pending: "Not charged yet",
+  failed: "Payment failed",
+  refunded: "Payment refunded",
+  paid: "Payment confirmed",
+};
 
 function OrderDetail({ id }) {
   const queryClient = useQueryClient();
@@ -42,8 +51,8 @@ function OrderDetail({ id }) {
     );
   }
 
-  const stepIndex = ORDER_FLOW.indexOf(order.orderStatus);
   const cancelled = ["cancelled", "rejected"].includes(order.orderStatus);
+  const simulated = order.isStudioSimulation === true;
 
   return (
     <div>
@@ -62,24 +71,7 @@ function OrderDetail({ id }) {
         </div>
       </header>
 
-      {!cancelled && (
-        <ol className="mt-6 flex flex-wrap items-center gap-2 text-xs">
-          {ORDER_FLOW.map((step, i) => (
-            <li key={step} className="flex items-center gap-2">
-              <span
-                className={
-                  i <= stepIndex
-                    ? "rounded-full bg-brand-600 px-3 py-1 font-medium text-white"
-                    : "rounded-full bg-ink-100 px-3 py-1 text-ink-500 dark:bg-ink-800"
-                }
-              >
-                {step}
-              </span>
-              {i < ORDER_FLOW.length - 1 && <span className="text-ink-300">–</span>}
-            </li>
-          ))}
-        </ol>
-      )}
+      {!cancelled && <OrderTimeline order={order} />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
@@ -125,10 +117,18 @@ function OrderDetail({ id }) {
             <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
               <Receipt className="size-4" aria-hidden /> Payment
             </h2>
-            <p className="mt-2 truncate font-mono text-xs">{order.transactionId ?? "awaiting payment"}</p>
-            <p className="mt-1 text-sm text-ink-500">
-              {order.transactionId ? `Charged ${formatPrice(order.total)}` : "Not charged yet"}
-            </p>
+            {simulated ? (
+              <p className="mt-2 text-sm font-medium">Demo payment state — no real charge</p>
+            ) : (
+              <>
+                <p className="mt-2 truncate font-mono text-xs">{order.transactionId ?? "—"}</p>
+                <p className="mt-1 text-sm text-ink-500">
+                  {order.transactionId
+                    ? `Charged ${formatPrice(order.total)}`
+                    : (PAYMENT_LINE[order.paymentStatus] ?? "Payment status unavailable")}
+                </p>
+              </>
+            )}
           </section>
 
           {canBuyerCancel(order) && (
@@ -154,18 +154,9 @@ function OrderDetail({ id }) {
         </div>
       </div>
 
-      <section className="mt-6 rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">History</h2>
-        <ol className="mt-3 space-y-2 text-sm">
-          {(order.statusHistory ?? []).map((entry, i) => (
-            <li key={`${entry.status}-${i}`} className="flex items-center gap-3">
-              <span className="size-1.5 rounded-full bg-brand-500" aria-hidden />
-              <span className="font-medium">{entry.status}</span>
-              <span className="text-ink-500">{formatDate(entry.at)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <div className="mt-6">
+        <OrderTimeline order={order} />
+      </div>
     </div>
   );
 }
