@@ -42,6 +42,10 @@ export const fetchResalePriceGuide = async (params, { signal } = {}) => {
     })
   ).data.data;
 };
+
+// Bounded comparison (1–3 ids). Server decides eligibility and order.
+export const fetchComparison = async (ids, { signal } = {}) =>
+  (await api.get("/api/products/compare", { params: { ids: ids.join(",") }, signal })).data.data;
 // --- seller endpoints (JWT attached by the axios interceptor) ---
 
 export const fetchMyProducts = async (params) =>
