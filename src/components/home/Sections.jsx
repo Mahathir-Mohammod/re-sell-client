@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { Boxes, HeartHandshake, Leaf, ShoppingBag, Star, Users } from "lucide-react";
+import { useInView, useReducedMotion } from "motion/react";
+import { Boxes, Repeat, ShoppingBag, Users } from "lucide-react";
 
 // Counts up once the block scrolls into view. Respects prefers-reduced-motion by
 // rendering the final value with no animation at all (no setState-in-effect).
@@ -38,144 +38,78 @@ function CountUp({ to, suffix = "", duration = 1200 }) {
   );
 }
 
+// Approved order: products, sellers, buyers, completedOrders. No invented values —
+// a null count simply does not render.
 const cards = [
-  { key: "products", label: "Items for sale", icon: ShoppingBag },
+  { key: "products", label: "Listed items", icon: ShoppingBag },
   { key: "sellers", label: "Active sellers", icon: Users },
-  { key: "completedOrders", label: "Orders completed", icon: Boxes },
-  { key: "averageRating", label: "Average rating", icon: Star, decimals: 1, suffix: "/5" },
+  { key: "buyers", label: "Buyers", icon: Users },
+  { key: "completedOrders", label: "Completed orders", icon: Boxes },
 ];
+
+const hasValue = (stats, key) => stats?.[key] !== null && stats?.[key] !== undefined;
 
 export function MarketplaceStats({ stats }) {
-  if (!stats) return null;
+  const visible = cards.filter((card) => hasValue(stats, card.key));
+  if (!visible.length) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="mb-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">By the numbers</p>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight">A marketplace that keeps growing</h2>
+    <section className="studio-wrap py-10 min-[661px]:py-16" aria-labelledby="community-title">
+      <div className="mb-4">
+        <p className="studio-label flex items-center gap-2 text-[var(--studio-muted)]">
+          <span className="size-2 rounded-full bg-[var(--studio-acid)] ring-1 ring-[#70813b]" aria-hidden />
+          Community
+        </p>
+        <h2 id="community-title" className="studio-display mt-2 text-3xl font-bold min-[661px]:text-4xl">
+          A market built on reuse.
+        </h2>
       </div>
 
-      <motion.ul
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ staggerChildren: 0.08 }}
-        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
-      >
-        {cards.map(({ key, label, icon: Icon, suffix }) => (
-          <li
+      {/* Only the counters animate; the strip itself must never start hidden. */}
+      <dl className="grid grid-cols-2 border-y border-[var(--studio-line)] min-[661px]:grid-cols-4">
+        {visible.map(({ key, label }) => (
+          <div
             key={key}
-            className="rounded-2xl border border-ink-200 p-5 text-center dark:border-ink-800"
+            className="border-[var(--studio-line)] px-3 py-4 min-[661px]:border-r min-[661px]:px-4 min-[661px]:last:border-r-0"
           >
-            <Icon className="mx-auto size-5 text-brand-600" aria-hidden />
-            <p className="mt-3 text-3xl font-bold tracking-tight">
-              <CountUp to={Number(stats[key] ?? 0)} suffix={suffix ?? ""} />
-            </p>
-            <p className="mt-1 text-sm text-ink-500">{label}</p>
-          </li>
+            <dt className="order-2 text-xs text-[var(--studio-muted)] min-[661px]:text-[13px]">{label}</dt>
+            <dd className="studio-display order-1 mb-1 text-2xl font-bold min-[661px]:text-4xl">
+              <CountUp to={Number(stats[key] ?? 0)} />
+            </dd>
+          </div>
         ))}
-      </motion.ul>
+      </dl>
     </section>
   );
 }
 
-const stories = [
-  {
-    quote: "I furnished my whole flat for less than one new sofa. Everything arrived exactly as described.",
-    name: "Priya S.",
-    role: "Buyer in Brooklyn",
-    icon: ShoppingBag,
-  },
-  {
-    quote: "Sold four pieces of gear in a week. The dashboard made the order flow obvious.",
-    name: "Daniel M.",
-    role: "Seller in Austin",
-    icon: Users,
-  },
-  {
-    quote: "Buying second-hand used to feel risky. The reviews and verified sellers fixed that.",
-    name: "Amara K.",
-    role: "Buyer in Chicago",
-    icon: HeartHandshake,
-  },
-];
-
+// One clearly illustrative story. No held-payment, pickup or emissions claims.
 export function SuccessStories() {
   return (
-    <section className="border-y border-ink-200 bg-ink-50/60 py-14 dark:border-ink-800 dark:bg-ink-900/40">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Success stories</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight">People already trading nearby</h2>
-        </div>
-
-        <ul className="grid gap-4 md:grid-cols-3">
-          {stories.map(({ quote, name, role, icon: Icon }, index) => (
-            <motion.li
-              key={name}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ delay: index * 0.08 }}
-              className="flex flex-col rounded-2xl bg-white p-5 ring-1 ring-ink-200 dark:bg-ink-900 dark:ring-ink-800"
-            >
-              <Icon className="size-5 text-brand-600" aria-hidden />
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-700 dark:text-ink-200">“{quote}”</p>
-              <div className="mt-4 flex items-center gap-3">
-                <span className="grid size-9 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
-                  {name.slice(0, 1)}
-                </span>
-                <div>
-                  <p className="text-sm font-medium">{name}</p>
-                  <p className="text-xs text-ink-500">{role}</p>
-                </div>
-              </div>
-            </motion.li>
-          ))}
-        </ul>
-      </div>
+    <section className="studio-wrap pb-10 min-[661px]:pb-14">
+      <article className="rounded-2xl border border-[var(--studio-line)] p-5 min-[661px]:p-6">
+        <p className="studio-label text-[var(--studio-muted)]">Success story · Illustrative</p>
+        <h3 className="studio-display mt-2 text-2xl font-bold">A first camera, bought second-hand.</h3>
+        <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-[var(--studio-muted)]">
+          A student photographer picks up a used kit and puts the rest of their budget toward their first photo
+          project.
+        </p>
+      </article>
     </section>
   );
 }
 
-export function Sustainability({ stats }) {
-  // Rough, clearly-labelled estimates — the copy says "estimated" so nothing overclaims.
-  const items = Number(stats?.completedOrders ?? 0) + Number(stats?.products ?? 0);
-  const wasteSaved = items * 2.5;
-  const co2Saved = items * 6;
-
+export function Sustainability() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="grid gap-8 rounded-2xl border border-brand-200 bg-brand-50/60 p-6 sm:p-10 lg:grid-cols-2 lg:items-center dark:border-brand-900 dark:bg-brand-900/20">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 ring-1 ring-brand-600/20 dark:bg-ink-900 dark:text-brand-200">
-            <Leaf className="size-3.5" aria-hidden /> Sustainability
-          </p>
-          <h2 className="mt-4 text-2xl font-bold tracking-tight">Every resale keeps something out of landfill</h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-            Manufacturing a new item takes energy and raw materials. Passing one on skips all of it,
-            which is why second-hand is the cheapest form of recycling there is.
-          </p>
-          <p className="mt-3 text-xs text-ink-500">
-            Estimates based on the listings and completed orders on this marketplace, assuming ~2.5 kg
-            of avoided waste and ~6 kg CO₂e saved per item.
-          </p>
+    <section className="studio-wrap pb-10 min-[661px]:pb-14">
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#e6e9d8] p-4 text-[#1b1d19] min-[661px]:p-5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--studio-acid)]">
+          <Repeat className="size-4" strokeWidth={2} aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="studio-display text-xl font-bold">Give something a second life.</h3>
+          <p className="mt-1 text-[13px] text-[#4e5640]">Reselling keeps usable items in circulation longer.</p>
         </div>
-
-        <dl className="grid grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white p-5 dark:bg-ink-900">
-            <dt className="text-xs font-medium uppercase tracking-wide text-ink-500">Estimated waste avoided</dt>
-            <dd className="mt-1 text-3xl font-bold tracking-tight">
-              <CountUp to={Math.round(wasteSaved)} /> <span className="text-base font-medium text-ink-500">kg</span>
-            </dd>
-          </div>
-          <div className="rounded-2xl bg-white p-5 dark:bg-ink-900">
-            <dt className="text-xs font-medium uppercase tracking-wide text-ink-500">Estimated CO₂e saved</dt>
-            <dd className="mt-1 text-3xl font-bold tracking-tight">
-              <CountUp to={Math.round(co2Saved)} /> <span className="text-base font-medium text-ink-500">kg</span>
-            </dd>
-          </div>
-        </dl>
       </div>
     </section>
   );
