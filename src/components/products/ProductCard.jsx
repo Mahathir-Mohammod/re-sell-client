@@ -29,6 +29,8 @@ const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => 
 
 export function safeCardImage(src) {
   if (typeof src !== "string" || !src) return null;
+  // Local /studio/ photos are served from public/, so they never need a host check.
+  if (src.startsWith("/studio/")) return src;
   try {
     const url = new URL(src);
     if (url.protocol !== "https:") return null;
