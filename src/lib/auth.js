@@ -11,9 +11,12 @@ if (!process.env.MONGODB_URI) {
   );
 }
 
+// Cache the client on globalThis in every environment, not just dev. In dev Next.js
+// reloads modules on every edit; in production each serverless invocation would
+// otherwise open a new pool and exhaust Atlas connections under load.
 const cached = globalThis.__mongoClient;
 const client = cached ?? new MongoClient(process.env.MONGODB_URI);
-if (process.env.NODE_ENV !== "production") globalThis.__mongoClient = client;
+globalThis.__mongoClient = client;
 
 // Self-signup may choose buyer or seller, never admin — escalation guard.
 const signupRole = {
