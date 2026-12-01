@@ -170,9 +170,11 @@ async function newPage(browser, options = {}) {
   await page.setCacheEnabled(false);
   await page.setDefaultNavigationTimeout(90_000);
   await page.setViewport({ width: options.width ?? 1440, height: options.height ?? 1000, deviceScaleFactor: 1 });
-  if (options.reducedMotion !== false) {
-    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  }
+  // The host OS theme would otherwise leak into "light" screenshots via next-themes'
+  // system default, so every page pins its colour scheme explicitly.
+  const features = [{ name: "prefers-color-scheme", value: options.colorScheme ?? "light" }];
+  if (options.reducedMotion !== false) features.push({ name: "prefers-reduced-motion", value: "reduce" });
+  await page.emulateMediaFeatures(features);
   return { context, page };
 }
 
@@ -251,6 +253,13 @@ async function homeSection(browser) {
       () => page.evaluate(() => document.fonts.check('16px "Studio Sans"') && document.fonts.check('700 16px "Studio Display"')),
       { what: "both Studio fonts" }
     );
+    const lightCanvas = await page.evaluate(() => ({
+      dark: document.documentElement.classList.contains("dark"),
+      hero: getComputedStyle(document.querySelector("section.studio-surface")).backgroundColor,
+    }));
+    assert.equal(lightCanvas.dark, false, "the light screenshot must really be light");
+    assert.equal(lightCanvas.hero, "rgb(246, 245, 239)", `the Studio canvas is bone #f6f5ef (got ${lightCanvas.hero})`);
+    ok("light mode uses the approved bone canvas", lightCanvas.hero);
     await shoot(page, "home-1440-light.png");
 
     const wide = await page.evaluate(() => {
@@ -388,6 +397,7 @@ async function homeSection(browser) {
     await page.setViewport({ width: 375, height: 850 });
     await gotoHome(page);
     await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), false, "375px light capture");
     await shoot(page, "home-375-light.png");
     const narrow = await page.evaluate(() => {
       const figure = document.querySelector("figure").getBoundingClientRect();
@@ -435,7 +445,6 @@ async function homeSection(browser) {
     await gotoHome(page);
     await page.evaluate(() => {
       window.localStorage.setItem("theme", "dark");
-      document.documentElement.classList.add("dark");
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")), { what: "dark mobile" });
@@ -558,7 +567,16 @@ async function comparisonSection(browser) {
     // Escape closes and returns focus to the trigger
     await page.keyboard.press("Escape");
     await poll(() => page.evaluate(() => document.querySelector("dialog")?.open !== true), { what: "Escape to close" });
-    const focused = await page.evaluate(() => document.activeElement?.innerText?.trim());
+    // The dialog's close event runs after the element closes, so poll for the focus move.
+    const focused = await poll(
+      () =>
+        page.evaluate(() => {
+          const active = document.activeElement;
+          const label = (active?.innerText ?? "").trim();
+          return label === "Compare" ? label : null;
+        }),
+      { what: "focus to return to the Compare trigger", timeout: 5_000 }
+    ).catch(() => null);
     assert.equal(focused, "Compare", "focus returns to the Compare trigger");
     ok("Escape closes the dialog and restores trigger focus");
 
