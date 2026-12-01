@@ -26,6 +26,20 @@ const schema = z.object({
 const field =
   "w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800";
 
+// The API answers validation failures with { message: "Validation failed", errors: [{ field, message }] }.
+// Reading only `message` turned every bad field into an unexplained "Validation failed".
+function describeApiError(err, fallback) {
+  const data = err?.response?.data;
+  const fields = Array.isArray(data?.errors) ? data.errors : [];
+  if (fields.length) {
+    return fields
+      .map((entry) => (entry.field ? `${entry.field}: ${entry.message}` : entry.message))
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return data?.message ?? err?.message ?? fallback;
+}
+
 export function ProductForm({ categories = [], product, onDone }) {
   const router = useRouter();
   const isEdit = Boolean(product?._id);
@@ -111,7 +125,7 @@ export function ProductForm({ categories = [], product, onDone }) {
         setImages((prev) => [...prev, url]);
       }
     } catch (err) {
-      const message = err.response?.data?.message ?? err.message;
+      const message = describeApiError(err, err.message);
       setImageError(message);
       toast.error(message);
     } finally {
@@ -145,7 +159,9 @@ export function ProductForm({ categories = [], product, onDone }) {
       if (onDone) onDone(saved);
       else router.push("/dashboard/seller/my-products");
     } catch (err) {
-      toast.error(err.response?.data?.message ?? "Could not save the listing");
+      // Keep the server's own payload visible in DevTools; it never contains secrets.
+      console.error("[listing] save failed", err.response?.status, err.response?.data);
+      toast.error(describeApiError(err, "Could not save the listing"));
     }
   };
 
