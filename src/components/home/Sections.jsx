@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInView, useReducedMotion } from "motion/react";
 import { Boxes, Repeat, ShoppingBag, Users } from "lucide-react";
+
+// The motion preference is unknown during SSR, so the count only starts once hydration
+// has finished; until then the real number is rendered and server/client markup agree.
+const noopSubscribe = () => () => {};
+const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
 
 // Counts up once the block scrolls into view. Respects prefers-reduced-motion by
 // rendering the final value with no animation at all (no setState-in-effect).
@@ -10,10 +15,13 @@ function CountUp({ to, suffix = "", duration = 1200 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reduced = useReducedMotion();
-  const [value, setValue] = useState(0);
+  const hydrated = useHydrated();
+  // null means "no animation frame has run yet", not zero.
+  const [value, setValue] = useState(null);
+  const animate = hydrated && !reduced;
 
   useEffect(() => {
-    if (!inView || reduced) return;
+    if (!animate || !inView) return;
     let frame;
     const start = performance.now();
     const tick = (now) => {
@@ -25,10 +33,10 @@ function CountUp({ to, suffix = "", duration = 1200 }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [inView, to, duration, reduced]);
+  }, [animate, inView, to, duration]);
 
-  // reduced motion (or before the animation starts) shows the real number
-  const shown = reduced ? to : value;
+  // SSR, reduced motion, and the frames before the count starts all show the real number.
+  const shown = value ?? to;
 
   return (
     <span ref={ref} className="tabular-nums">
