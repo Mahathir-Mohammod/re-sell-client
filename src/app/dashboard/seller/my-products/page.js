@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -18,15 +18,25 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatPrice } from "@/lib/utils";
 
 const statusTone = { available: "brand", sold: "neutral", unavailable: "amber", pending: "amber", rejected: "red" };
+// Mirrors myProductsSchema.status on the API.
+const STATUS_FILTERS = ["available", "sold", "unavailable", "pending", "rejected"];
 
 function MyProducts() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const deferredSearch = useDeferredValue(search.trim());
 
   const { data, isLoading } = useQuery({
-    queryKey: ["my-products"],
-    queryFn: () => fetchMyProducts({ limit: 50 }),
+    queryKey: ["my-products", deferredSearch, status],
+    queryFn: () =>
+      fetchMyProducts({
+        limit: 50,
+        ...(deferredSearch && { search: deferredSearch }),
+        ...(status && { status }),
+      }),
   });
 
   const { data: categories = [] } = useQuery({
@@ -45,6 +55,7 @@ function MyProducts() {
   });
 
   const items = data?.items ?? [];
+  const hasFilter = Boolean(deferredSearch || status);
 
   if (editing) {
     return (
@@ -67,16 +78,37 @@ function MyProducts() {
 
   return (
     <div>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">My products</h1>
           <p className="mt-1 text-sm text-ink-500">
             {isLoading ? "Loading…" : `${data?.meta.total ?? 0} listing(s)`}
           </p>
         </div>
-        <ButtonLink href="/dashboard/seller/add-product" size="sm">
-          <Plus className="size-4" aria-hidden /> Add product
-        </ButtonLink>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search listings"
+            aria-label="Search my listings"
+            className="w-full rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900 sm:w-56"
+          />
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            aria-label="Filter by status"
+            className="rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900"
+          >
+            <option value="">Any status</option>
+            {STATUS_FILTERS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <ButtonLink href="/dashboard/seller/add-product" size="sm">
+            <Plus className="size-4" aria-hidden /> Add product
+          </ButtonLink>
+        </div>
       </header>
 
       {isLoading ? (
@@ -87,9 +119,28 @@ function MyProducts() {
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          title="No listings yet"
-          description="Your products will show up here once you add them."
-          action={<ButtonLink href="/dashboard/seller/add-product" className="mt-4">Add your first product</ButtonLink>}
+          title={hasFilter ? "No listings match" : "No listings yet"}
+          description={
+            hasFilter
+              ? "Try a different search term or status, or clear the filters."
+              : "Your products will show up here once you add them."
+          }
+          action={
+            hasFilter ? (
+              <Button
+                variant="outline"
+                className="mt-4"
+                onClick={() => {
+                  setSearch("");
+                  setStatus("");
+                }}
+              >
+                Clear filters
+              </Button>
+            ) : (
+              <ButtonLink href="/dashboard/seller/add-product" className="mt-4">Add your first product</ButtonLink>
+            )
+          }
         />
       ) : (
         <ul className="space-y-3">
