@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const OPTIONS = [
   { value: "light", label: "Light", icon: Sun },
@@ -10,12 +11,19 @@ const OPTIONS = [
   { value: "system", label: "System", icon: Monitor },
 ];
 
-const skeleton = <div className="size-9 animate-pulse rounded-xl bg-ink-100 dark:bg-ink-800" aria-hidden />;
+const skeleton = (
+  <div className="size-9 animate-pulse rounded-full bg-[var(--studio-line)]" aria-hidden />
+);
 
 // The stored theme only exists on the client. This reads false during SSR/hydration
 // and true afterwards, without a setState-in-effect (which eslint forbids here).
 const noop = () => () => {};
 const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
+
+// --studio-* tokens are set by the navbar's .studio-surface, so the control matches
+// the header in light and dark instead of relying on separate dark: variants.
+const iconButton =
+  "grid size-9 place-items-center rounded-full border border-[var(--studio-line)] text-[var(--studio-ink)] transition-colors hover:border-[var(--studio-ink)] hover:bg-[var(--studio-acid)]";
 
 export function ThemeToggle({ compact = false }) {
   const { theme, setTheme } = useTheme();
@@ -36,7 +44,7 @@ export function ThemeToggle({ compact = false }) {
         onClick={() => setTheme(next.value)}
         aria-label={`${label} theme, switch to ${next.label}`}
         title={`${label} theme`}
-        className="grid size-9 place-items-center rounded-xl border border-ink-200 text-ink-600 hover:bg-ink-100 dark:border-ink-700 dark:text-ink-300 dark:hover:bg-ink-800"
+        className={iconButton}
       >
         <Icon className="size-4" aria-hidden />
       </button>
@@ -47,7 +55,7 @@ export function ThemeToggle({ compact = false }) {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex items-center gap-0.5 rounded-xl border border-ink-200 p-0.5 dark:border-ink-700"
+      className="flex h-9 items-center gap-0.5 rounded-full border border-[var(--studio-line)] p-0.5"
     >
       {OPTIONS.map(({ value, label, icon: Icon }) => {
         const active = current === value;
@@ -60,11 +68,12 @@ export function ThemeToggle({ compact = false }) {
             aria-label={label}
             title={`${label} theme`}
             onClick={() => setTheme(value)}
-            className={
+            className={cn(
+              "grid size-8 place-items-center rounded-full transition-colors",
               active
-                ? "grid size-8 place-items-center rounded-lg bg-brand-600 text-white"
-                : "grid size-8 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800"
-            }
+                ? "bg-[var(--studio-ink)] text-[var(--studio-paper)]"
+                : "text-[var(--studio-muted)] hover:bg-[var(--studio-line)]"
+            )}
           >
             <Icon className="size-4" aria-hidden />
           </button>

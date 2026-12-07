@@ -56,6 +56,9 @@ export function ProfileMenu() {
     router.push("/");
   };
 
+  const menuItem =
+    "flex items-center gap-2 px-4 py-2 text-sm text-ink-700 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-100 dark:hover:bg-ink-800";
+
   return (
     <div ref={wrapRef} className="relative">
       <button
@@ -65,13 +68,13 @@ export function ProfileMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls="profile-menu"
-        className="flex items-center gap-2 rounded-xl border border-ink-200 py-1.5 pl-1.5 pr-2 text-sm font-medium hover:bg-ink-100 dark:border-ink-700 dark:hover:bg-ink-800"
+        className="flex min-h-9 items-center gap-1.5 rounded-full border border-ink-300 py-1 pl-1 pr-1.5 text-sm font-semibold text-ink-800 transition-colors hover:border-ink-900 hover:bg-brand-200 hover:text-ink-900 dark:border-ink-500 dark:text-ink-100 sm:gap-2 sm:pr-2"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink-900 text-xs font-bold text-white dark:bg-brand-200 dark:text-ink-900">
           {initial}
         </span>
         <span className="hidden max-w-[9rem] truncate sm:inline">{first}</span>
-        <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform", open && "rotate-180")} aria-hidden />
+        <ChevronDown className={cn("size-4 shrink-0 text-ink-500 transition-transform", open && "rotate-180")} aria-hidden />
         <span className="sr-only">Account menu</span>
       </button>
 
@@ -80,12 +83,12 @@ export function ProfileMenu() {
           id="profile-menu"
           role="menu"
           aria-label="Account"
-          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-lg dark:border-ink-800 dark:bg-ink-900"
+          className="studio-card absolute right-0 z-50 mt-2 w-60 overflow-hidden shadow-[0_20px_60px_-20px_rgb(27_29_25/0.35)]"
         >
-          <div className="border-b border-ink-100 px-4 py-3 dark:border-ink-800">
+          <div className="border-b border-[var(--studio-line)] px-4 py-3">
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs text-ink-500">{user.email}</p>
-            <p className="mt-1 text-xs font-medium text-brand-700 dark:text-brand-300">
+            <p className="mt-1.5 text-xs font-bold text-brand-700 dark:text-brand-300">
               {roleLabel[role] ?? "Buyer"}
             </p>
           </div>
@@ -93,13 +96,8 @@ export function ProfileMenu() {
           <ul className="py-1">
             {items.map(({ href, label, icon: Icon }) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-ink-700 hover:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800"
-                >
-                  <Icon className="size-4 text-ink-400" aria-hidden />
+                <Link href={href} role="menuitem" onClick={() => setOpen(false)} className={menuItem}>
+                  <Icon className="size-4 text-ink-500" aria-hidden />
                   {label}
                 </Link>
               </li>
@@ -110,9 +108,9 @@ export function ProfileMenu() {
             type="button"
             role="menuitem"
             onClick={signOut}
-            className="flex w-full items-center gap-2 border-t border-ink-100 px-4 py-2.5 text-sm font-medium text-ink-600 hover:bg-ink-100 dark:border-ink-800 dark:text-ink-300 dark:hover:bg-ink-800"
+            className={cn(menuItem, "w-full border-t border-[var(--studio-line)] font-semibold")}
           >
-            <LogOut className="size-4 text-ink-400" aria-hidden />
+            <LogOut className="size-4 text-ink-500" aria-hidden />
             Sign out
           </button>
         </div>
