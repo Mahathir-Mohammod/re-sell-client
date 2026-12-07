@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Repeat } from "lucide-react";
+import { AtSign, Globe, MessageCircle, Repeat } from "lucide-react";
 
 const columns = [
   {
@@ -32,6 +32,13 @@ const columns = [
   },
 ];
 
+// Real, public profiles only — nothing invented here.
+const socials = [
+  { href: "https://www.facebook.com/m.mahathir.381712", label: "Facebook", icon: Globe },
+  { href: "https://wa.me/8801997818054", label: "WhatsApp", icon: MessageCircle },
+  { href: "mailto:mahathirmohammod88@gmail.com", label: "Email", icon: AtSign },
+];
+
 export function Footer() {
   return (
     <footer className="studio-graphite mt-16">
@@ -48,6 +55,21 @@ export function Footer() {
           <p className="mt-3 max-w-xs text-sm text-[#d1d2c6]">
             A marketplace for things that still have life left in them.
           </p>
+          <ul className="mt-4 flex items-center gap-2">
+            {socials.map(({ href, label, icon: Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  aria-label={label}
+                  target={href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
+                  className="grid size-9 place-items-center rounded-full border border-white/15 text-[#d1d2c6] hover:border-[#d2fc52] hover:text-[#d2fc52]"
+                >
+                  <Icon className="size-4" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
