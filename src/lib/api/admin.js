@@ -31,6 +31,9 @@ export const fetchAdminOrders = async (params) =>
 export const updateAdminOrderStatus = async (id, status) =>
   data(await api.patch(`/api/admin/orders/${id}`, { status }));
 
+export const resolveAdminDispute = async (id, body) =>
+  data(await api.patch(`/api/admin/orders/${id}/dispute`, body));
+
 // payments — the summary rides along in meta
 export const fetchAdminPayments = async (params) =>
   unwrap(await api.get("/api/admin/payments", { params }));

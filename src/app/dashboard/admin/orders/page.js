@@ -4,7 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
-import { fetchAdminOrders, updateAdminOrderStatus } from "@/lib/api/admin";
+import { fetchAdminOrders, resolveAdminDispute, updateAdminOrderStatus } from "@/lib/api/admin";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { Button } from "@/components/ui/Button";
@@ -14,21 +14,25 @@ import { ACTION_LABEL, ORDER_STATUS, PAYMENT_STATUS, nextStatuses } from "@/lib/
 const filter =
   "rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900";
 
+const DISPUTE_FILTERS = ["open", "resolved", "dismissed"];
+
 function AdminOrders() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
+  const [dispute, setDispute] = useState("");
   const deferredSearch = useDeferredValue(search.trim());
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-orders", deferredSearch, status, paymentStatus],
+    queryKey: ["admin-orders", deferredSearch, status, paymentStatus, dispute],
     queryFn: () =>
       fetchAdminOrders({
         limit: 50,
         ...(deferredSearch && { search: deferredSearch }),
         ...(status && { status }),
         ...(paymentStatus && { paymentStatus }),
+        ...(dispute && { dispute }),
       }),
   });
 
@@ -40,6 +44,16 @@ function AdminOrders() {
       queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
     },
     onError: (error) => toast.error(error.response?.data?.message ?? "Could not change the status"),
+  });
+
+  const resolve = useMutation({
+    mutationFn: ({ id, next }) => resolveAdminDispute(id, { status: next }),
+    onSuccess: (_order, vars) => {
+      toast.success(vars.next === "resolved" ? "Dispute resolved" : "Dispute dismissed");
+      queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
+    },
+    onError: (error) => toast.error(error.response?.data?.message ?? "Could not update the dispute"),
   });
 
   const orders = data?.items ?? [];
@@ -80,6 +94,17 @@ function AdminOrders() {
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
+          <select
+            value={dispute}
+            onChange={(e) => setDispute(e.target.value)}
+            aria-label="Filter by dispute"
+            className={filter}
+          >
+            <option value="">Any dispute</option>
+            {DISPUTE_FILTERS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
         </div>
       </header>
 
@@ -99,8 +124,30 @@ function AdminOrders() {
         <OrdersTable
           orders={orders}
           party="buyer"
-          actions={(order) =>
-            nextStatuses(order).map((next) => (
+          actions={(order) => [
+            ...(order.dispute?.status === "open"
+              ? [
+                  <Button
+                    key="resolve"
+                    size="sm"
+                    variant="outline"
+                    loading={resolve.isPending && resolve.variables?.id === order._id}
+                    onClick={() => resolve.mutate({ id: order._id, next: "resolved" })}
+                  >
+                    Resolve dispute
+                  </Button>,
+                  <Button
+                    key="dismiss"
+                    size="sm"
+                    variant="ghost"
+                    loading={resolve.isPending && resolve.variables?.id === order._id}
+                    onClick={() => resolve.mutate({ id: order._id, next: "dismissed" })}
+                  >
+                    Dismiss
+                  </Button>,
+                ]
+              : []),
+            ...nextStatuses(order).map((next) => (
               <Button
                 key={next}
                 size="sm"
@@ -110,8 +157,8 @@ function AdminOrders() {
               >
                 {ACTION_LABEL[next] ?? next}
               </Button>
-            ))
-          }
+            )),
+          ]}
         />
       )}
     </div>

@@ -1,16 +1,22 @@
 "use client";
 
-import { use } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Receipt } from "lucide-react";
+import { ArrowLeft, Flag, MapPin, Receipt } from "lucide-react";
 import { toast } from "sonner";
-import { cancelOrder, fetchOrder } from "@/lib/api/orders";
+import { cancelOrder, fetchOrder, openDispute } from "@/lib/api/orders";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { OrderTimeline } from "@/components/dashboard/OrderTimeline";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { STATUS_TONE, canBuyerCancel } from "@/lib/orderStatus";
+import {
+  DISPUTE_REASONS,
+  DISPUTE_REASON_LABEL,
+  STATUS_TONE,
+  canBuyerCancel,
+  canBuyerDispute,
+} from "@/lib/orderStatus";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 // Real orders without a transaction id still get an honest payment line.
@@ -23,6 +29,9 @@ const PAYMENT_LINE = {
 
 function OrderDetail({ id }) {
   const queryClient = useQueryClient();
+  const [reporting, setReporting] = useState(false);
+  const [reason, setReason] = useState("not-as-described");
+  const [details, setDetails] = useState("");
 
   const { data: order, isLoading, isError } = useQuery({
     queryKey: ["order", id],
@@ -37,6 +46,17 @@ function OrderDetail({ id }) {
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
     },
     onError: (error) => toast.error(error.response?.data?.message ?? "Could not cancel"),
+  });
+
+  const report = useMutation({
+    mutationFn: () => openDispute(id, { reason, ...(details.trim() && { details: details.trim() }) }),
+    onSuccess: () => {
+      toast.success("Problem reported — an admin will review it");
+      setReporting(false);
+      setDetails("");
+      queryClient.invalidateQueries({ queryKey: ["order", id] });
+    },
+    onError: (error) => toast.error(error.response?.data?.message ?? "Could not send that report"),
   });
 
   if (isLoading) return <div className="h-40 animate-pulse rounded-2xl bg-ink-100 dark:bg-ink-800" />;
@@ -151,6 +171,95 @@ function OrderDetail({ id }) {
               )}
             </>
           )}
+
+          {order.dispute ? (
+            <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+              <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
+                <Flag className="size-4" aria-hidden /> Problem reported
+              </h2>
+              <div className="mt-2 flex items-center gap-2">
+                <Badge tone={order.dispute.status === "open" ? "amber" : "brand"}>
+                  {order.dispute.status}
+                </Badge>
+                <span className="text-sm">
+                  {DISPUTE_REASON_LABEL[order.dispute.reason] ?? order.dispute.reason}
+                </span>
+              </div>
+              {order.dispute.details && (
+                <p className="mt-2 text-sm text-ink-600 dark:text-ink-300">{order.dispute.details}</p>
+              )}
+              {order.dispute.resolution && (
+                <p className="mt-2 text-sm">
+                  <span className="text-ink-500">Admin note: </span>
+                  {order.dispute.resolution}
+                </p>
+              )}
+              {order.dispute.resolvedAt && (
+                <p className="mt-1 text-xs text-ink-400">Closed {formatDate(order.dispute.resolvedAt)}</p>
+              )}
+            </section>
+          ) : canBuyerDispute(order) ? (
+            <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+              <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
+                <Flag className="size-4" aria-hidden /> Something wrong?
+              </h2>
+              {reporting ? (
+                <form
+                  className="mt-2 space-y-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    report.mutate();
+                  }}
+                >
+                  <label className="block text-sm">
+                    <span className="mb-1 block font-medium">What went wrong?</span>
+                    <select
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+                    >
+                      {DISPUTE_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {DISPUTE_REASON_LABEL[r] ?? r}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-sm">
+                    <span className="mb-1 block font-medium">
+                      Details <span className="font-normal text-ink-500">(optional)</span>
+                    </span>
+                    <textarea
+                      rows={3}
+                      maxLength={500}
+                      value={details}
+                      onChange={(e) => setDetails(e.target.value)}
+                      placeholder="What should the admin know?"
+                      className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+                    />
+                  </label>
+                  <div className="flex gap-2">
+                    <Button type="submit" size="sm" loading={report.isPending}>
+                      Send report
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setReporting(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-ink-500">
+                    Report a problem with this order. An admin reviews it; it does not cancel or refund
+                    anything by itself.
+                  </p>
+                  <Button variant="outline" className="mt-3 w-full" onClick={() => setReporting(true)}>
+                    Report a problem
+                  </Button>
+                </>
+              )}
+            </section>
+          ) : null}
         </div>
       </div>
 

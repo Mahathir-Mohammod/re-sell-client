@@ -7,6 +7,7 @@ import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { confirmPayment, fetchOrder } from "@/lib/api/orders";
 import { Spinner } from "@/components/auth/AuthCard";
 import { ButtonLink } from "@/components/ui/Button";
+import { buildOrderTimeline, formatTimelineTime } from "@/lib/orderTimeline.mjs";
 import { formatPrice } from "@/lib/utils";
 
 function SuccessContent() {
@@ -72,6 +73,10 @@ function SuccessContent() {
   }
 
   const { order, result } = state;
+  // The recorded payment time, not the moment this page happened to render.
+  const paidAt = order
+    ? buildOrderTimeline(order).steps.find((step) => step.key === "paid")?.at
+    : null;
 
   return (
     <div className="py-10">
@@ -91,7 +96,7 @@ function SuccessContent() {
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-ink-500">Date</dt>
-            <dd>{new Date().toLocaleString()}</dd>
+            <dd>{formatTimelineTime(paidAt) ?? "Recorded once the payment settles"}</dd>
           </div>
           {order && (
             <>
@@ -118,7 +123,9 @@ function SuccessContent() {
       </section>
 
       <div className="mt-8 flex justify-center gap-3">
-        <ButtonLink href="/dashboard/orders">View my orders</ButtonLink>
+        <ButtonLink href={order ? `/dashboard/orders/${order._id}` : "/dashboard/orders"}>
+          {order ? "View this order" : "View my orders"}
+        </ButtonLink>
         <ButtonLink href="/products" variant="outline">Keep browsing</ButtonLink>
       </div>
 

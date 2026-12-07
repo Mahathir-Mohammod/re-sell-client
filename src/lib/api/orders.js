@@ -10,6 +10,9 @@ export const fetchOrder = async (id) => (await api.get(`/api/orders/${id}`)).dat
 export const cancelOrder = async (id) =>
   (await api.patch(`/api/orders/${id}/cancel`)).data.data;
 
+export const openDispute = async (id, body) =>
+  (await api.post(`/api/orders/${id}/dispute`, body)).data.data;
+
 export const fetchDeliveryConfig = async () =>
   (await api.get("/api/orders/config")).data.data;
 

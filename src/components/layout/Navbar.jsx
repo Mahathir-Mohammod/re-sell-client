@@ -6,6 +6,7 @@ import { Heart, Menu, Repeat, Search, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
 import { CartButton } from "@/components/layout/CartButton";
+import { ProfileMenu } from "@/components/layout/ProfileMenu";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
@@ -291,23 +292,7 @@ export function Navbar() {
           {isLoading ? (
             <div className="h-9 w-20 animate-pulse rounded-xl bg-ink-100 dark:bg-ink-800" />
           ) : user ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="hidden rounded-xl border border-ink-200 px-3 py-2 text-sm font-medium hover:bg-ink-100 dark:border-ink-700 dark:hover:bg-ink-800 sm:block"
-              >
-                {role === "admin" ? "Admin" : role === "seller" ? "Seller hub" : "Dashboard"}
-              </Link>
-              <button
-                onClick={async () => {
-                  await logout();
-                  router.push("/");
-                }}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-ink-500 hover:text-ink-900 dark:hover:text-white"
-              >
-                Sign out
-              </button>
-            </>
+            <ProfileMenu />
           ) : (
             <>
               <Link

@@ -42,3 +42,20 @@ export const ACTION_LABEL = {
 
 export const canBuyerCancel = (order) =>
   ["pending", "accepted"].includes(order.orderStatus) && order.paymentStatus !== "refunded";
+
+// A dispute is a note on a paid order; it never moves the order itself.
+export const DISPUTE_REASONS = ["not-received", "not-as-described", "damaged", "wrong-item", "other"];
+
+export const DISPUTE_REASON_LABEL = {
+  "not-received": "Never arrived",
+  "not-as-described": "Not as described",
+  damaged: "Arrived damaged",
+  "wrong-item": "Wrong item",
+  other: "Something else",
+};
+
+// Mirrors canBuyerDispute in server/services/orderService.js.
+export const canBuyerDispute = (order) =>
+  order?.paymentStatus === "paid" &&
+  !["cancelled", "rejected"].includes(order?.orderStatus) &&
+  order?.dispute?.status !== "open";

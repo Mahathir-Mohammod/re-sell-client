@@ -8,6 +8,14 @@ import { STATUS_TONE } from "@/lib/orderStatus";
 const paymentTone = (status) =>
   status === "paid" ? "brand" : status === "refunded" ? "neutral" : status === "failed" ? "red" : "amber";
 
+// A dispute rides alongside the order; only an open one needs an admin's attention.
+const DisputeBadge = ({ dispute }) =>
+  dispute ? (
+    <Badge tone={dispute.status === "open" ? "amber" : "neutral"}>
+      {dispute.status === "open" ? "dispute open" : `dispute ${dispute.status}`}
+    </Badge>
+  ) : null;
+
 const title = (order) => order.items?.map((i) => i.title).join(", ");
 const units = (order) => order.items?.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
@@ -54,6 +62,11 @@ export function OrdersTable({ orders, party = "buyer", actions, linkTo }) {
                   <td className="px-4 py-3 whitespace-nowrap">{formatDate(order.createdAt)}</td>
                   <td className="px-4 py-3">
                     <Badge tone={STATUS_TONE[order.orderStatus] ?? "neutral"}>{order.orderStatus}</Badge>
+                    {order.dispute && (
+                      <span className="mt-1 block">
+                        <DisputeBadge dispute={order.dispute} />
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={paymentTone(order.paymentStatus)}>{order.paymentStatus}</Badge>
@@ -93,6 +106,7 @@ export function OrdersTable({ orders, party = "buyer", actions, linkTo }) {
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <Badge tone={STATUS_TONE[order.orderStatus] ?? "neutral"}>{order.orderStatus}</Badge>
                 <Badge tone={paymentTone(order.paymentStatus)}>{order.paymentStatus}</Badge>
+                <DisputeBadge dispute={order.dispute} />
               </div>
 
               {actions && <div className="mt-3 flex flex-wrap gap-2">{actions(order)}</div>}
