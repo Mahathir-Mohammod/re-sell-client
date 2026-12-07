@@ -91,18 +91,37 @@ export function MarketplaceStats({ stats }) {
   );
 }
 
-// One clearly illustrative story. No held-payment, pickup or emissions claims.
+// Two clearly illustrative stories — one buyer, one seller. No held-payment,
+// pickup or emissions claims, and neither is presented as a real testimonial.
+const stories = [
+  {
+    role: "Buyer",
+    title: "A first camera, bought second-hand.",
+    copy: "A student photographer picks up a used kit and puts the rest of their budget toward their first photo project.",
+  },
+  {
+    role: "Seller",
+    title: "A desk that found its next owner.",
+    copy: "Someone clearing a spare room lists the desk they no longer need, prices it against similar listings, and passes it on to a buyer down the road.",
+  },
+];
+
 export function SuccessStories() {
   return (
     <section className="studio-wrap pb-10 min-[661px]:pb-14">
-      <article className="rounded-2xl border border-[var(--studio-line)] p-5 min-[661px]:p-6">
-        <p className="studio-label text-[var(--studio-muted)]">Success story · Illustrative</p>
-        <h3 className="studio-display mt-2 text-2xl font-bold">A first camera, bought second-hand.</h3>
-        <p className="mt-2 max-w-[560px] text-sm leading-relaxed text-[var(--studio-muted)]">
-          A student photographer picks up a used kit and puts the rest of their budget toward their first photo
-          project.
-        </p>
-      </article>
+      <p className="studio-label mb-3 text-[var(--studio-muted)]">Success stories · Illustrative</p>
+      <div className="grid gap-3 min-[661px]:grid-cols-2 min-[661px]:gap-4">
+        {stories.map((story) => (
+          <article
+            key={story.role}
+            className="rounded-2xl border border-[var(--studio-line)] p-5 min-[661px]:p-6"
+          >
+            <p className="studio-label text-[var(--studio-muted)]">{story.role}</p>
+            <h3 className="studio-display mt-2 text-xl font-bold min-[661px]:text-2xl">{story.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--studio-muted)]">{story.copy}</p>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
