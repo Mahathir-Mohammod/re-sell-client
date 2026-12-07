@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AtSign, Check, Copy, Globe, Mail, MessageCircle, Send } from "lucide-react";
+import { Check, Copy, Mail, MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-const EMAILS = ["mahathirmohammod88@gmail.com", "sofikulhossain121@gmail.com"];
+const EMAIL = "mahathirmohammod88@gmail.com";
 const WHATSAPP_DISPLAY = "01997818054";
 // wa.me needs the country code and no leading zero.
 const WHATSAPP_URL = "https://wa.me/8801997818054";
-const FACEBOOK_URL = "https://www.facebook.com/m.mahathir.381712";
 
 const field =
   "w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800";
@@ -40,7 +39,6 @@ function CopyButton({ value }) {
 
 // The form has no backend: it opens the visitor's mail app with everything filled in.
 function MessageForm() {
-  const [to, setTo] = useState(EMAILS[0]);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -52,7 +50,7 @@ function MessageForm() {
     setError("");
     const subject = `ReSell Hub enquiry from ${name.trim()}`;
     const body = `${message.trim()}\n\n— ${name.trim()}`;
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -61,17 +59,7 @@ function MessageForm() {
       className="mt-4 space-y-3 rounded-2xl border border-ink-200 p-5 dark:border-ink-800"
     >
       <h2 className="font-semibold">Send us a message</h2>
-
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Send to</span>
-        <select value={to} onChange={(e) => setTo(e.target.value)} className={field}>
-          {EMAILS.map((email) => (
-            <option key={email} value={email}>
-              {email}
-            </option>
-          ))}
-        </select>
-      </label>
+      <p className="text-xs text-ink-500">Goes to {EMAIL}.</p>
 
       <label className="block text-sm">
         <span className="mb-1 block font-medium">Your name</span>
@@ -129,19 +117,15 @@ export default function ContactPage() {
             </span>
             <div className="min-w-0">
               <p className="font-medium">Email</p>
-              <ul className="mt-1 space-y-0.5">
-                {EMAILS.map((email) => (
-                  <li key={email} className="flex items-center gap-1">
-                    <a
-                      href={`mailto:${email}`}
-                      className="break-all text-sm text-ink-700 hover:text-brand-700 hover:underline dark:text-ink-200"
-                    >
-                      {email}
-                    </a>
-                    <CopyButton value={email} />
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-1 flex items-center gap-1">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="break-all text-sm text-ink-700 hover:text-brand-700 hover:underline dark:text-ink-200"
+                >
+                  {EMAIL}
+                </a>
+                <CopyButton value={EMAIL} />
+              </div>
               <p className="mt-1 text-xs text-ink-500">
                 Best for account issues, payment questions and data requests.
               </p>
@@ -164,24 +148,6 @@ export default function ContactPage() {
               {WHATSAPP_DISPLAY}
             </a>
             <p className="mt-1 text-xs text-ink-500">Fastest for quick questions about a listing.</p>
-          </div>
-        </li>
-
-        <li className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
-            <Globe className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="font-medium">Facebook</p>
-            <a
-              href={FACEBOOK_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm text-ink-700 hover:text-brand-700 hover:underline dark:text-ink-200"
-            >
-              m.mahathir.381712
-            </a>
-            <p className="mt-1 text-xs text-ink-500">Message us on Facebook if that is easier.</p>
           </div>
         </li>
 

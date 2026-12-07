@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AtSign, Globe, MessageCircle, Repeat } from "lucide-react";
+import { AtSign, MessageCircle, Repeat } from "lucide-react";
 
 const columns = [
   {
@@ -32,9 +32,8 @@ const columns = [
   },
 ];
 
-// Real, public profiles only — nothing invented here.
+// Real, public contact routes only — nothing invented here.
 const socials = [
-  { href: "https://www.facebook.com/m.mahathir.381712", label: "Facebook", icon: Globe },
   { href: "https://wa.me/8801997818054", label: "WhatsApp", icon: MessageCircle },
   { href: "mailto:mahathirmohammod88@gmail.com", label: "Email", icon: AtSign },
 ];
