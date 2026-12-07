@@ -13,7 +13,9 @@ export default function DashboardLayout({ children }) {
   return (
     <RequireAuth>
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[220px_1fr] lg:px-8">
-        <aside className="space-y-6">
+        {/* min-w-0: grid items default to min-content, which let the nowrap nav links
+            force the whole dashboard wider than a 375px viewport. */}
+        <aside className="min-w-0 space-y-6">
           <div className="flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-50 font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
               {user?.name?.slice(0, 1).toUpperCase() ?? "?"}

@@ -232,7 +232,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-white/85 backdrop-blur dark:border-ink-800 dark:bg-ink-900/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="grid size-9 place-items-center rounded-xl bg-brand-600 text-white">
             <Repeat className="size-5" aria-hidden />
@@ -255,7 +255,9 @@ export function Navbar() {
           ))}
         </nav>
 
-        <form onSubmit={onSearch} className="ml-auto hidden max-w-xs flex-1 md:block">
+        {/* lg, not md: at 768-1023 the logo, nav links, search, theme, cart and account
+            links together exceed the header; browse has its own search anyway. */}
+        <form onSubmit={onSearch} className="ml-auto hidden max-w-xs flex-1 lg:block">
           <label className="relative block">
             <span className="sr-only">Search products</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
