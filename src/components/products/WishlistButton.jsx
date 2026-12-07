@@ -66,8 +66,9 @@ export function WishlistButton({ productId, variant = "icon", className }) {
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-8 place-items-center rounded-full bg-white/90 text-ink-600 shadow-sm ring-1 ring-ink-200 backdrop-blur transition-colors hover:text-red-600 dark:bg-ink-900/80 dark:text-ink-200 dark:ring-ink-700",
-        saved && "text-red-600 dark:text-red-400",
+        // Reference .icon-button: round hairline, lime on hover and when pressed.
+        "grid size-8 place-items-center rounded-full border border-ink-300/80 bg-[var(--studio-paper)] text-ink-700 backdrop-blur transition-colors hover:border-ink-900 hover:bg-brand-200 hover:text-ink-900 dark:border-ink-500 dark:bg-[#1f221c] dark:text-ink-100",
+        saved && "border-transparent bg-brand-200 text-ink-900 hover:bg-brand-200 dark:bg-brand-200 dark:text-ink-900",
         className
       )}
     >

@@ -22,10 +22,8 @@ function SellerAnalytics() {
   return (
     <div>
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Sales analytics</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          Revenue and volume for the last six months, from paid orders only.
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">Revenue and volume for the last six months, from paid orders only.</p>
+        <h1 className="studio-h1 mt-2">Sales analytics</h1>
       </header>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -65,8 +63,8 @@ function SellerAnalytics() {
           <div className="grid gap-4 lg:grid-cols-2">
             <StatusLegendChart data={a.byStatus} title="Your orders by status" description="Live pipeline" />
 
-            <section className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
-              <h2 className="font-semibold">Best sellers</h2>
+            <section className="studio-card p-4">
+              <h2 className="studio-h2">Best sellers</h2>
               <p className="mt-0.5 text-xs text-ink-500">Ranked by units sold</p>
               {a.topProducts.length === 0 ? (
                 <EmptyState

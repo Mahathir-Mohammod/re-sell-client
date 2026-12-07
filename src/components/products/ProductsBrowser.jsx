@@ -81,9 +81,9 @@ export function ProductsBrowser({ initialData, categories = [] }) {
             e.preventDefault();
             setParam("search", new FormData(e.currentTarget).get("search")?.trim());
           }}
-          className="space-y-2"
+          className="space-y-2 studio-card p-4"
         >
-          <label htmlFor="search" className="text-sm font-medium">
+          <label htmlFor="search" className="studio-label text-[var(--studio-muted)]">
             Search
           </label>
           <div className="relative">
@@ -92,12 +92,12 @@ export function ProductsBrowser({ initialData, categories = [] }) {
               name="search"
               defaultValue={filters.search ?? ""}
               placeholder="e.g. laptop"
-              className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-3 pr-10 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-900"
+              className="studio-input studio-input-icon-right"
             />
             <button
               type="submit"
               aria-label="Search listings"
-              className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800"
+              className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-500 hover:bg-brand-200 hover:text-ink-900"
             >
               <Search className="size-4" aria-hidden />
             </button>
@@ -105,12 +105,12 @@ export function ProductsBrowser({ initialData, categories = [] }) {
         </form>
 
         <div className="space-y-2">
-          <label htmlFor="category" className="text-sm font-medium">Category</label>
+          <label htmlFor="category" className="studio-label text-[var(--studio-muted)]">Category</label>
           <select
             id="category"
             value={filters.category ?? ""}
             onChange={(e) => setParam("category", e.target.value)}
-            className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+            className="studio-input"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -120,12 +120,12 @@ export function ProductsBrowser({ initialData, categories = [] }) {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="condition" className="text-sm font-medium">Condition</label>
+          <label htmlFor="condition" className="studio-label text-[var(--studio-muted)]">Condition</label>
           <select
             id="condition"
             value={filters.condition ?? ""}
             onChange={(e) => setParam("condition", e.target.value)}
-            className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+            className="studio-input"
           >
             <option value="">Any condition</option>
             {CONDITIONS.map((c) => (
@@ -151,7 +151,7 @@ export function ProductsBrowser({ initialData, categories = [] }) {
           }}
           className="space-y-2"
         >
-          <span className="text-sm font-medium">Price range</span>
+          <span className="studio-label text-[var(--studio-muted)]">Price range</span>
           <div className="flex items-center gap-2">
             <input
               name="minPrice"
@@ -160,7 +160,7 @@ export function ProductsBrowser({ initialData, categories = [] }) {
               defaultValue={filters.minPrice ?? ""}
               placeholder="Min"
               aria-label="Minimum price"
-              className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+              className="studio-input"
             />
             <span aria-hidden className="text-ink-400">–</span>
             <input
@@ -170,10 +170,10 @@ export function ProductsBrowser({ initialData, categories = [] }) {
               defaultValue={filters.maxPrice ?? ""}
               placeholder="Max"
               aria-label="Maximum price"
-              className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+              className="studio-input"
             />
           </div>
-          <button type="submit" className="text-sm font-medium text-brand-700 hover:underline">
+          <button type="submit" className="studio-link text-sm">
             Apply range
           </button>
         </form>
@@ -181,7 +181,7 @@ export function ProductsBrowser({ initialData, categories = [] }) {
         {activeFilters.length > 0 && (
           <button
             onClick={() => router.push(pathname)}
-            className="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-ink-500 hover:text-ink-900"
           >
             <X className="size-4" aria-hidden /> Clear filters
           </button>
@@ -196,11 +196,11 @@ export function ProductsBrowser({ initialData, categories = [] }) {
           </p>
 
           <label className="flex items-center gap-2 text-sm">
-            <span className="text-ink-500">Sort</span>
+            <span className="studio-label text-[var(--studio-muted)]">Sort</span>
             <select
               value={filters.sort ?? "newest"}
               onChange={(e) => setParam("sort", e.target.value)}
-              className="rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900"
+              className="studio-input w-auto py-1.5"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
@@ -244,10 +244,10 @@ export function ProductsBrowser({ initialData, categories = [] }) {
                     onClick={() => setParam("page", String(n))}
                     aria-current={n === page ? "page" : undefined}
                     className={cn(
-                      "size-9 rounded-xl text-sm font-medium",
+                      "grid size-9 place-items-center rounded-full text-sm font-semibold",
                       n === page
-                        ? "bg-brand-600 text-white"
-                        : "border border-ink-200 hover:bg-ink-100 dark:border-ink-700 dark:hover:bg-ink-800"
+                        ? "bg-ink-900 text-white dark:bg-brand-200 dark:text-ink-900"
+                        : "border border-ink-300 hover:border-ink-900 hover:bg-brand-200 dark:border-ink-500"
                     )}
                   >
                     {n}

@@ -19,10 +19,8 @@ function Wishlist() {
   return (
     <div>
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Wishlist</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          {isLoading ? "Loading…" : `${data?.meta.total ?? 0} saved item(s)`} · tap the heart on a card to remove it
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} saved item(s)`} · tap the heart on a card to remove it</p>
+        <h1 className="studio-h1 mt-2">Wishlist</h1>
       </header>
 
       {isLoading ? (

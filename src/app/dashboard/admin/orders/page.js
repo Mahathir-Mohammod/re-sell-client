@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ACTION_LABEL, ORDER_STATUS, PAYMENT_STATUS, nextStatuses } from "@/lib/orderStatus";
 
 const filter =
-  "rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900";
+  "studio-input w-auto py-1.5";
 
 const DISPUTE_FILTERS = ["open", "resolved", "dismissed"];
 
@@ -62,11 +62,9 @@ function AdminOrders() {
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">All orders</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            {isLoading ? "Loading…" : `${data?.meta.total ?? 0} order(s)`} · admins can move an order through
-            any legal step
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} order(s)`} · admins can move an order through
+              any legal step</p>
+          <h1 className="studio-h1 mt-2">All orders</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

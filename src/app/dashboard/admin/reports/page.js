@@ -62,10 +62,8 @@ function Reports() {
   return (
     <div>
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Reports</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          {isLoading ? "Loading…" : `${data?.meta.total ?? 0} report(s)`} · buyers flag listings here
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} report(s)`} · buyers flag listings here</p>
+        <h1 className="studio-h1 mt-2">Reports</h1>
       </header>
 
       <div className="mb-4 flex flex-wrap gap-1" role="tablist" aria-label="Report status">
@@ -78,7 +76,7 @@ function Reports() {
             onClick={() => setTab(value)}
             className={
               tab === value
-                ? "rounded-xl bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+                ? "rounded-full bg-ink-900 px-3 py-1.5 text-sm font-bold text-white dark:bg-brand-200 dark:text-ink-900"
                 : "rounded-xl px-3 py-1.5 text-sm font-medium text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800"
             }
           >
@@ -106,7 +104,7 @@ function Reports() {
       ) : (
         <ul className="space-y-3">
           {reports.map((report) => (
-            <li key={report._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+            <li key={report._id} className="studio-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium">

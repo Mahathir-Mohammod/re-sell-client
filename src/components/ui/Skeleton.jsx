@@ -20,7 +20,7 @@ export function CardRowSkeleton({ rows = 3, height = "h-20" }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className={cn("rounded-2xl", height)} />
+        <Skeleton key={i} className={cn("rounded-[15px]", height)} />
       ))}
     </div>
   );
@@ -28,8 +28,9 @@ export function CardRowSkeleton({ rows = 3, height = "h-20" }) {
 
 export function PageHeadingSkeleton() {
   return (
-    <div className="mb-6 space-y-2">
-      <Skeleton className="h-7 w-56" />
+    <div className="mb-6 space-y-3">
+      <Skeleton className="h-3 w-24" />
+      <Skeleton className="h-9 w-56" />
       <Skeleton className="h-4 w-40" />
     </div>
   );
@@ -39,7 +40,7 @@ export function StatsSkeleton({ count = 4 }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className="h-24 rounded-2xl" />
+        <Skeleton key={i} className="h-28 rounded-[15px]" />
       ))}
     </div>
   );
@@ -49,9 +50,9 @@ export function ProductGridSkeleton({ count = 8 }) {
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-2xl border border-ink-200 dark:border-ink-800">
-          <Skeleton className="aspect-[4/3] rounded-none" />
-          <div className="space-y-2 p-4">
+        <div key={i} className="overflow-hidden rounded-xl border border-ink-200 dark:border-ink-700">
+          <Skeleton className="aspect-[5/4] rounded-none" />
+          <div className="space-y-2 p-3">
             <Skeleton className="h-4 w-4/5" />
             <Skeleton className="h-3 w-1/2" />
             <Skeleton className="h-5 w-1/3" />

@@ -24,10 +24,8 @@ function AdminAnalytics() {
   return (
     <div>
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Platform analytics</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          Marketplace activity for the last six months. Revenue counts paid orders only.
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">Marketplace activity for the last six months. Revenue counts paid orders only.</p>
+        <h1 className="studio-h1 mt-2">Platform analytics</h1>
       </header>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

@@ -51,6 +51,12 @@ const items = {
   ],
 };
 
+// Active = lime chip with the reference's inset olive bar (see .category[aria-pressed]).
+const linkClass =
+  "flex items-center gap-2 whitespace-nowrap rounded-full border border-transparent px-3 py-2 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 dark:text-ink-200 dark:hover:bg-ink-800";
+const activeClass =
+  "border-transparent bg-brand-200 text-ink-900 shadow-[inset_0_-2px_0_#617923] dark:bg-brand-200/15 dark:text-brand-200";
+
 export function DashboardSidebar({ role = "buyer" }) {
   const pathname = usePathname();
   const links = items[role] ?? items.buyer;
@@ -64,12 +70,7 @@ export function DashboardSidebar({ role = "buyer" }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium",
-              active
-                ? "bg-brand-600 text-white"
-                : "text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800"
-            )}
+            className={cn(linkClass, active && activeClass)}
           >
             <Icon className="size-4" aria-hidden />
             {label}

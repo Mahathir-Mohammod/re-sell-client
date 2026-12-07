@@ -19,10 +19,14 @@ export default async function ProductsPage({ searchParams }) {
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Browse products</h1>
-        <p className="mt-1 text-ink-500">
+    <div className="studio-wrap py-8 sm:py-10">
+      <header className="mb-7">
+        <p className="studio-label flex items-center gap-2 text-[var(--studio-muted)]">
+          <span className="size-2 rounded-full bg-[var(--studio-acid)] ring-1 ring-[#70813b]" aria-hidden />
+          Second-hand. First choice.
+        </p>
+        <h1 className="studio-h1 mt-3">Browse products.</h1>
+        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-500">
           Everything here has been used before and still has plenty of life left.
         </p>
       </header>

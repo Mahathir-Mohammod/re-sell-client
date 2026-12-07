@@ -24,7 +24,7 @@ const schema = z.object({
 });
 
 const field =
-  "w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800";
+  "studio-input";
 
 // The API answers validation failures with { message: "Validation failed", errors: [{ field, message }] }.
 // Reading only `message` turned every bad field into an unexplained "Validation failed".
@@ -168,20 +168,20 @@ export function ProductForm({ categories = [], product, onDone }) {
   return (
     <form onSubmit={handleSubmit(submit)} className="space-y-5">
       <div className="space-y-1.5">
-        <label htmlFor="title" className="text-sm font-medium">Title</label>
+        <label htmlFor="title" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Title</label>
         <input id="title" className={field} {...register("title")} />
         {errors.title && <p className="text-xs text-red-600">{errors.title.message}</p>}
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="description" className="text-sm font-medium">Description</label>
+        <label htmlFor="description" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Description</label>
         <textarea id="description" rows={5} className={field} {...register("description")} />
         {errors.description && <p className="text-xs text-red-600">{errors.description.message}</p>}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="category" className="text-sm font-medium">Category</label>
+          <label htmlFor="category" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Category</label>
           <select id="category" className={field} {...register("category")}>
             <option value="">Select…</option>
             {categories.map((c) => (
@@ -192,7 +192,7 @@ export function ProductForm({ categories = [], product, onDone }) {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="condition" className="text-sm font-medium">Condition</label>
+          <label htmlFor="condition" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Condition</label>
           <select id="condition" className={field} {...register("condition")}>
             {CONDITIONS.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -201,7 +201,7 @@ export function ProductForm({ categories = [], product, onDone }) {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="price" className="text-sm font-medium">Price (USD)</label>
+          <label htmlFor="price" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Price (USD)</label>
           <input id="price" type="number" step="0.01" min="0" className={field} {...register("price")} />
           {errors.price && <p className="text-xs text-red-600">{errors.price.message}</p>}
           <div className="pt-1">
@@ -231,20 +231,20 @@ export function ProductForm({ categories = [], product, onDone }) {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="stock" className="text-sm font-medium">Stock</label>
+          <label htmlFor="stock" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Stock</label>
           <input id="stock" type="number" min="0" className={field} {...register("stock")} />
           {errors.stock && <p className="text-xs text-red-600">{errors.stock.message}</p>}
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="location" className="text-sm font-medium">Location</label>
+        <label htmlFor="location" className="studio-label mb-1.5 block text-[var(--studio-muted)]">Location</label>
         <input id="location" className={field} {...register("location")} />
         {errors.location && <p className="text-xs text-red-600">{errors.location.message}</p>}
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Images ({images.length}/6)</legend>
+        <legend className="studio-label mb-1.5 block text-[var(--studio-muted)]">Images ({images.length}/6)</legend>
 
         <div className="flex flex-wrap gap-3">
           {images.map((src) => (
@@ -263,7 +263,7 @@ export function ProductForm({ categories = [], product, onDone }) {
           ))}
 
           {images.length < 6 && (
-            <label className="grid size-24 cursor-pointer place-items-center rounded-xl border border-dashed border-ink-300 text-ink-500 hover:border-brand-500 hover:text-brand-600 dark:border-ink-700">
+            <label className="grid size-24 cursor-pointer place-items-center rounded-xl border border-dashed border-ink-300 text-ink-500 hover:border-ink-900 hover:text-ink-900 dark:border-ink-500">
               <input
                 type="file"
                 accept="image/*"

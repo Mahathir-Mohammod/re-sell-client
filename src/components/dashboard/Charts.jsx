@@ -15,18 +15,20 @@ import {
 } from "recharts";
 import { formatPrice } from "@/lib/utils";
 
-// Shared chart chrome so every dashboard graph looks like one system.
+// Shared chart chrome so every dashboard graph looks like one system (Studio palette).
 const axis = { stroke: "currentColor", fontSize: 11, tickLine: false, axisLine: false };
 const grid = { stroke: "currentColor", strokeOpacity: 0.12, vertical: false };
 const tooltipStyle = {
   borderRadius: 12,
-  border: "1px solid rgba(100,116,139,0.25)",
-  background: "rgba(255,255,255,0.96)",
+  border: "1px solid #dadbd0",
+  background: "rgba(246,245,239,0.98)",
   fontSize: 12,
-  color: "#0f172a",
+  color: "#1b1d19",
 };
 
-const SERIES_COLORS = ["#0f9d76", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6"];
+// olive → lime → ochre → rust → slate → teal, all readable on bone or graphite
+const SERIES_COLORS = ["#5f7d18", "#a9cf2f", "#c98d1a", "#b83a2a", "#595c50", "#3b7d7a"];
+const REVENUE = "#5f7d18";
 
 const monthLabel = (month) => {
   const [year, m] = month.split("-");
@@ -35,9 +37,9 @@ const monthLabel = (month) => {
 
 export function ChartFrame({ title, description, children, height = 260 }) {
   return (
-    <section className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+    <section className="studio-card p-4">
       <header className="mb-3">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="studio-h2">{title}</h2>
         {description && <p className="mt-0.5 text-xs text-ink-500">{description}</p>}
       </header>
       <div className="text-ink-400" style={{ height }}>
@@ -54,8 +56,8 @@ export function RevenueAreaChart({ data, title, description }) {
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0f9d76" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#0f9d76" stopOpacity={0.02} />
+              <stop offset="0%" stopColor={REVENUE} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={REVENUE} stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid {...grid} />
@@ -69,7 +71,7 @@ export function RevenueAreaChart({ data, title, description }) {
           <Area
             type="monotone"
             dataKey="revenue"
-            stroke="#0f9d76"
+            stroke={REVENUE}
             strokeWidth={2}
             fill="url(#revenueFill)"
             isAnimationActive={false}
@@ -89,7 +91,7 @@ export function OrdersBarChart({ data, title, description, dataKey = "orders", l
           <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} />
           <YAxis width={36} allowDecimals={false} {...axis} />
           <Tooltip contentStyle={tooltipStyle} labelFormatter={monthLabel} />
-          <Bar dataKey={dataKey} name={label} fill="#3b82f6" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey={dataKey} name={label} fill={REVENUE} radius={[6, 6, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

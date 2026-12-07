@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Mail, MessageCircle, Send } from "lucide-react";
+import { Check, Copy, Mail, MessageCircle, Send, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 const EMAIL = "mahathirmohammod88@gmail.com";
@@ -9,8 +9,10 @@ const WHATSAPP_DISPLAY = "01997818054";
 // wa.me needs the country code and no leading zero.
 const WHATSAPP_URL = "https://wa.me/8801997818054";
 
-const field =
-  "w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800";
+const field = "studio-input";
+const label = "studio-label text-[var(--studio-muted)]";
+const iconTile =
+  "grid size-10 shrink-0 place-items-center rounded-full bg-brand-200 text-ink-900";
 
 function CopyButton({ value }) {
   const [copied, setCopied] = useState(false);
@@ -27,7 +29,7 @@ function CopyButton({ value }) {
           // clipboard blocked: the address is still visible and clickable
         }
       }}
-      className="grid size-7 shrink-0 place-items-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-ink-800 dark:hover:text-ink-200"
+      className="grid size-7 shrink-0 place-items-center rounded-full text-ink-400 hover:bg-brand-200 hover:text-ink-900"
     >
       {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
       <span className="sr-only" role="status">
@@ -54,38 +56,35 @@ function MessageForm() {
   };
 
   return (
-    <form
-      onSubmit={submit}
-      className="mt-4 space-y-3 rounded-2xl border border-ink-200 p-5 dark:border-ink-800"
-    >
-      <h2 className="font-semibold">Send us a message</h2>
+    <form onSubmit={submit} className="studio-card mt-4 space-y-3 p-5">
+      <h2 className="studio-h2">Send us a message.</h2>
       <p className="text-xs text-ink-500">Goes to {EMAIL}.</p>
 
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Your name</span>
+      <label className="block">
+        <span className={label}>Your name</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={80}
           autoComplete="name"
-          className={field}
+          className={`${field} mt-1.5`}
         />
       </label>
 
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Message</span>
+      <label className="block">
+        <span className={label}>Message</span>
         <textarea
           rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           maxLength={1500}
           placeholder="Order id, listing link, or whatever else helps."
-          className={field}
+          className={`${field} mt-1.5`}
         />
       </label>
 
       {error && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs font-semibold text-red-700">
           {error}
         </p>
       )}
@@ -102,26 +101,26 @@ function MessageForm() {
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Contact</p>
-      <h1 className="mt-1 text-3xl font-bold tracking-tight">Get in touch</h1>
-      <p className="mt-3 text-sm text-ink-600 dark:text-ink-300">
-        Questions about an order, a listing or your account? Reach the team directly.
-      </p>
+    <div className="studio-wrap py-12 sm:py-16">
+      <div className="mx-auto max-w-3xl">
+        <p className="studio-label flex items-center gap-2 text-[var(--studio-muted)]">
+          <span className="size-2 rounded-full bg-[var(--studio-acid)] ring-1 ring-[#70813b]" aria-hidden />
+          Contact
+        </p>
+        <h1 className="studio-h1 mt-3">Get in touch.</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-ink-500">
+          Questions about an order, a listing or your account? Reach the team directly.
+        </p>
 
-      <ul className="mt-8 space-y-3">
-        <li className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
-              <Mail className="size-5" aria-hidden />
+        <ul className="mt-8 space-y-3">
+          <li className="studio-card flex items-start gap-3 p-4">
+            <span className={iconTile}>
+              <Mail className="size-4" aria-hidden />
             </span>
             <div className="min-w-0">
-              <p className="font-medium">Email</p>
+              <p className="studio-label text-[var(--studio-muted)]">Email</p>
               <div className="mt-1 flex items-center gap-1">
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="break-all text-sm text-ink-700 hover:text-brand-700 hover:underline dark:text-ink-200"
-                >
+                <a href={`mailto:${EMAIL}`} className="break-all text-sm font-semibold text-ink-800 hover:underline hover:underline-offset-4 dark:text-ink-100">
                   {EMAIL}
                 </a>
                 <CopyButton value={EMAIL} />
@@ -130,46 +129,46 @@ export default function ContactPage() {
                 Best for account issues, payment questions and data requests.
               </p>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
-            <MessageCircle className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="font-medium">WhatsApp</p>
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm text-ink-700 hover:text-brand-700 hover:underline dark:text-ink-200"
-            >
-              {WHATSAPP_DISPLAY}
-            </a>
-            <p className="mt-1 text-xs text-ink-500">Fastest for quick questions about a listing.</p>
-          </div>
-        </li>
+          <li className="studio-card flex items-start gap-3 p-4">
+            <span className={iconTile}>
+              <MessageCircle className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="studio-label text-[var(--studio-muted)]">WhatsApp</p>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-block text-sm font-semibold text-ink-800 hover:underline hover:underline-offset-4 dark:text-ink-100"
+              >
+                {WHATSAPP_DISPLAY}
+              </a>
+              <p className="mt-1 text-xs text-ink-500">Fastest for quick questions about a listing.</p>
+            </div>
+          </li>
 
-        <li className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
-            <MessageCircle className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="font-medium">Report a listing</p>
-            <p className="text-sm text-ink-700 dark:text-ink-200">Use the report button</p>
-            <p className="mt-0.5 text-xs text-ink-500">
-              Every product page has one. Reports go straight to the admin queue.
-            </p>
-          </div>
-        </li>
-      </ul>
+          <li className="studio-card flex items-start gap-3 p-4">
+            <span className={iconTile}>
+              <ShieldAlert className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="studio-label text-[var(--studio-muted)]">Report a listing</p>
+              <p className="mt-1 text-sm text-ink-700 dark:text-ink-200">Use the report button</p>
+              <p className="mt-0.5 text-xs text-ink-500">
+                Every product page has one. Reports go straight to the admin queue.
+              </p>
+            </div>
+          </li>
+        </ul>
 
-      <MessageForm />
+        <MessageForm />
 
-      <p className="mt-6 text-xs text-ink-400">
-        Order-specific problems are fastest to solve with the order id from your buyer dashboard.
-      </p>
+        <p className="mt-6 text-xs text-ink-400">
+          Order-specific problems are fastest to solve with the order id from your buyer dashboard.
+        </p>
+      </div>
     </div>
   );
 }

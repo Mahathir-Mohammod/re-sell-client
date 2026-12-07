@@ -61,12 +61,14 @@ function SuccessContent() {
   if (state.status === "problem") {
     return (
       <div className="py-12 text-center">
-        <XCircle className="mx-auto size-12 text-red-500" aria-hidden />
-        <h1 className="mt-4 text-2xl font-bold">We could not confirm that payment</h1>
-        <p className="mt-2 text-sm text-ink-500">{state.message}</p>
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-red-50 text-red-700 dark:bg-red-900/30">
+          <XCircle className="size-7" aria-hidden />
+        </span>
+        <h1 className="studio-h1 mt-5">We could not confirm that payment.</h1>
+        <p className="mt-3 text-ink-500">{state.message}</p>
         <div className="mt-6 flex justify-center gap-3">
           <ButtonLink href="/dashboard/orders">My orders</ButtonLink>
-          <ButtonLink href="/cart" variant="outline">Back to cart</ButtonLink>
+          <ButtonLink href="/cart" variant="secondary">Back to cart</ButtonLink>
         </div>
       </div>
     );
@@ -81,14 +83,19 @@ function SuccessContent() {
   return (
     <div className="py-10">
       <div className="text-center">
-        <CheckCircle2 className="mx-auto size-14 text-brand-600" aria-hidden />
-        <h1 className="mt-4 text-3xl font-bold tracking-tight">Payment received</h1>
-        <p className="mt-2 text-ink-500">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-brand-200 text-ink-900">
+          <CheckCircle2 className="size-7" aria-hidden />
+        </span>
+        <p className="studio-label mt-5 text-[var(--studio-muted)]">Payment received</p>
+        <h1 className="studio-h1 mt-2">
+          Thank you<span className="text-[#4e5640] dark:text-brand-300">.</span>
+        </h1>
+        <p className="mt-3 text-ink-500">
           {order ? `We sent your order to ${order.sellerInfo?.name || "the seller"}.` : "Your order is confirmed."}
         </p>
       </div>
 
-      <section className="mx-auto mt-8 max-w-lg rounded-2xl border border-ink-200 p-5 text-sm dark:border-ink-800">
+      <section className="studio-card mx-auto mt-8 max-w-lg p-5 text-sm">
         <dl className="space-y-2">
           <div className="flex justify-between gap-4">
             <dt className="text-ink-500">Transaction</dt>
@@ -108,15 +115,15 @@ function SuccessContent() {
                 <dt className="text-ink-500">Delivery</dt>
                 <dd>{formatPrice(order.deliveryFee)}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-t border-ink-200 pt-2 text-base font-semibold dark:border-ink-800">
-                <dt>Total paid</dt>
-                <dd>{formatPrice(order.total)}</dd>
+              <div className="flex items-center justify-between gap-4 border-t border-[var(--studio-line)] pt-3">
+                <dt className="studio-label">Total paid</dt>
+                <dd className="studio-display text-xl font-bold">{formatPrice(order.total)}</dd>
               </div>
             </>
           )}
         </dl>
         {result?.paymentRecorded === false && (
-          <p className="mt-3 inline-flex items-center gap-1 text-xs text-amber-600">
+          <p className="mt-3 inline-flex items-center gap-1 text-xs text-amber-700">
             <Clock className="size-3.5" aria-hidden /> Already recorded by another request
           </p>
         )}
@@ -126,12 +133,12 @@ function SuccessContent() {
         <ButtonLink href={order ? `/dashboard/orders/${order._id}` : "/dashboard/orders"}>
           {order ? "View this order" : "View my orders"}
         </ButtonLink>
-        <ButtonLink href="/products" variant="outline">Keep browsing</ButtonLink>
+        <ButtonLink href="/products" variant="secondary">Keep browsing</ButtonLink>
       </div>
 
       <p className="mt-8 text-center text-xs text-ink-400">
         Need the receipt later?{" "}
-        <Link href="/dashboard/payments" className="text-brand-700 hover:underline">Payment history</Link>
+        <Link href="/dashboard/payments" className="studio-link">Payment history</Link>
       </p>
     </div>
   );
@@ -139,16 +146,18 @@ function SuccessContent() {
 
 export default function PaymentSuccessPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-      <Suspense
-        fallback={
-          <div className="grid min-h-[50vh] place-items-center">
-            <Spinner />
-          </div>
-        }
-      >
-        <SuccessContent />
-      </Suspense>
+    <div className="studio-wrap">
+      <div className="mx-auto max-w-3xl">
+        <Suspense
+          fallback={
+            <div className="grid min-h-[50vh] place-items-center">
+              <Spinner />
+            </div>
+          }
+        >
+          <SuccessContent />
+        </Suspense>
+      </div>
     </div>
   );
 }

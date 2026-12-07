@@ -7,7 +7,7 @@ export function VerifiedBadge({ className, label = "Verified seller" }) {
   return (
     <span
       title={label}
-      className={cn("inline-flex items-center gap-1 text-xs font-medium text-brand-700 dark:text-brand-300", className)}
+      className={cn("inline-flex items-center gap-1 text-xs font-bold text-brand-700 dark:text-brand-300", className)}
     >
       <BadgeCheck className="size-3.5" aria-hidden />
       <span className="sr-only sm:not-sr-only">{label}</span>

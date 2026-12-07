@@ -61,7 +61,7 @@ function MyProducts() {
     return (
       <div className="max-w-2xl">
         <header className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold tracking-tight">Edit listing</h1>
+          <h1 className="studio-h1">Edit listing</h1>
           <Button variant="ghost" onClick={() => setEditing(null)}>Close</Button>
         </header>
         <ProductForm
@@ -80,10 +80,8 @@ function MyProducts() {
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My products</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            {isLoading ? "Loading…" : `${data?.meta.total ?? 0} listing(s)`}
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} listing(s)`}</p>
+          <h1 className="studio-h1 mt-2">My products</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -92,13 +90,13 @@ function MyProducts() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search listings"
             aria-label="Search my listings"
-            className="w-full rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900 sm:w-56"
+            className="studio-input w-full py-1.5 sm:w-56"
           />
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             aria-label="Filter by status"
-            className="rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900"
+            className="studio-input w-auto py-1.5"
           >
             <option value="">Any status</option>
             {STATUS_FILTERS.map((s) => (
@@ -147,7 +145,7 @@ function MyProducts() {
           {items.map((product) => (
             <li
               key={product._id}
-              className="flex flex-wrap items-center gap-4 rounded-2xl border border-ink-200 p-4 dark:border-ink-800"
+              className="studio-card flex flex-wrap items-center gap-4 p-4"
             >
               <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-ink-100 dark:bg-ink-800">
                 {/* eslint-disable-next-line @next/next/no-img-element -- seller-provided host */}

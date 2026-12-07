@@ -8,11 +8,13 @@ import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/providers/AuthProvider";
 import { Button } from "@/components/ui/Button";
 
+// Reference .dialog: bone card, 18px radius, display heading.
 export function AuthCard({ title, subtitle, footer, children }) {
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-ink-200 bg-white p-6 shadow-sm sm:p-8 dark:border-ink-800 dark:bg-ink-900">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{subtitle}</p>
+    <div className="studio-card w-full p-6 shadow-[0_20px_90px_-30px_rgb(27_29_25/0.35)] sm:p-8">
+      <p className="studio-label text-[var(--studio-muted)]">ReSell Hub</p>
+      <h1 className="studio-h1 mt-2 text-[2rem]">{title}</h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-ink-500">{subtitle}</p>
       <div className="mt-6">{children}</div>
       <p className="mt-6 text-center text-sm text-ink-500">{footer}</p>
     </div>
@@ -25,7 +27,7 @@ export function GoogleButton() {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="secondary"
       className="w-full"
       loading={loading}
       onClick={async () => {
@@ -58,7 +60,7 @@ export function FormError({ message }) {
 }
 
 export function Spinner() {
-  return <Loader2 className="size-5 animate-spin text-brand-600" aria-label="Loading" />;
+  return <Loader2 className="size-5 animate-spin text-brand-700" aria-label="Loading" />;
 }
 
 export { Link };

@@ -17,7 +17,7 @@ export function RecentlyViewed({ excludeId, className }) {
     <section className={className} aria-labelledby="recently-viewed-heading">
       <div className="mb-3 flex items-center gap-2">
         <Clock className="size-4 text-ink-400" aria-hidden />
-        <h2 id="recently-viewed-heading" className="text-sm font-semibold uppercase tracking-wide text-ink-500">
+        <h2 id="recently-viewed-heading" className="studio-label text-[var(--studio-muted)]">
           Recently viewed
         </h2>
       </div>
@@ -27,7 +27,7 @@ export function RecentlyViewed({ excludeId, className }) {
           <li key={item._id} className="w-40 shrink-0">
             <Link
               href={`/products/${item.slug}`}
-              className="group block overflow-hidden rounded-xl border border-ink-200 hover:border-brand-400 dark:border-ink-800"
+              className="studio-card group block overflow-hidden transition-colors hover:border-ink-900"
             >
               <div className="relative aspect-[4/3] bg-ink-100 dark:bg-ink-800">
                 {item.image ? (

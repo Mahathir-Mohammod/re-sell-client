@@ -12,7 +12,7 @@ export function ImageGallery({ images, title }) {
 
   if (!count) {
     return (
-      <div className="grid aspect-[4/3] place-items-center rounded-2xl bg-ink-100 text-sm text-ink-400 dark:bg-ink-800">
+      <div className="grid aspect-[4/3] place-items-center rounded-[15px] bg-[#e5e5dc] text-sm text-ink-500 dark:bg-[#242821]">
         No image
       </div>
     );
@@ -22,7 +22,7 @@ export function ImageGallery({ images, title }) {
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink-100 dark:bg-ink-800">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[15px] bg-[#e5e5dc] dark:bg-[#242821]">
         <Image
           src={images[current]}
           alt={`${title} — photo ${current + 1} of ${count}`}

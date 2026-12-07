@@ -19,54 +19,83 @@
   font-display: swap;
 }
 
+/* Studio palette (from the approved reference). The legacy brand and ink token
+   names are kept so existing class names resolve to Studio colours: every page
+   inherits the palette without a per-file rewrite. */
 @theme {
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-200: #a7f3d0;
-  --color-brand-300: #6ee7b7;
-  --color-brand-400: #34d399;
-  --color-brand-500: #10b981;
-  --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-800: #065f46;
-  --color-brand-900: #064e3b;
+  /* brand-* = acid lime → olive (actions, active states, links) */
+  --color-brand-50: #f4fadd;
+  --color-brand-100: #e9f5b8;
+  --color-brand-200: #d2fc52;
+  --color-brand-300: #c2ea43;
+  --color-brand-400: #a9cf2f;
+  --color-brand-500: #86a823;
+  --color-brand-600: #5f7d18;
+  --color-brand-700: #4a6312;
+  --color-brand-800: #3a4c0f;
+  --color-brand-900: #2a380b;
 
-  --color-ink-50: #f8fafc;
-  --color-ink-100: #f1f5f9;
-  --color-ink-200: #e2e8f0;
-  --color-ink-300: #cbd5e1;
-  --color-ink-400: #94a3b8;
-  --color-ink-500: #64748b;
-  --color-ink-600: #475569;
-  --color-ink-700: #334155;
-  --color-ink-800: #1e293b;
-  --color-ink-900: #0f172a;
+  /* ink-* = bone paper → graphite (surfaces, borders, body text) */
+  --color-ink-50: #fbfaf6;
+  --color-ink-100: #f0efe7;
+  --color-ink-200: #e2e3d7;
+  --color-ink-300: #cfd1c3;
+  --color-ink-400: #a3a698;
+  --color-ink-500: #6f7265;
+  --color-ink-600: #595c50;
+  --color-ink-700: #3b3e35;
+  --color-ink-800: #2a2d26;
+  --color-ink-900: #1b1d19;
+  --color-ink-950: #111310;
 
-  --color-accent-400: #fbbf24;
-  --color-accent-500: #f59e0b;
+  --color-accent-400: #e6b347;
+  --color-accent-500: #c98d1a;
+
+  /* Status badge tints, tuned to sit on bone paper. */
+  --color-amber-50: #fbf3dc;
+  --color-amber-700: #8a5a0a;
+  --color-amber-800: #6f4808;
+  --color-red-50: #f9e6e1;
+  --color-red-600: #b83a2a;
+  --color-red-700: #9c2f21;
 
   --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px -12px rgb(15 23 42 / 0.18);
+  --shadow-card: 0 1px 2px rgb(27 29 25 / 0.05), 0 10px 30px -16px rgb(27 29 25 / 0.2);
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  --background: #f6f5ef;
+  --foreground: #1b1d19;
 }
 
 .dark {
-  --background: #0b1220;
-  --foreground: #e2e8f0;
+  --background: #171914;
+  --foreground: #f6f5ef;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: "Studio Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Studio Display", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* --------------------------------------------------------------------------
-   Studio surfaces: scoped tokens so the storefront can match the approved
-   reference without changing the rest of the app's palette.
+   Studio surfaces: scoped tokens used by the homepage and product detail.
    -------------------------------------------------------------------------- */
 .studio-surface {
   --studio-paper: #f6f5ef;
@@ -192,4 +221,143 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Studio page primitives: the shapes every non-home page is built from.
+   -------------------------------------------------------------------------- */
+
+.studio-h1 {
+  font-family: "Studio Display", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.studio-h2 {
+  font-family: "Studio Display", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* Hairline card on paper. */
+.studio-card {
+  border: 1px solid var(--studio-line);
+  border-radius: 15px;
+  background-color: var(--studio-paper);
+  color: var(--studio-ink);
+}
+
+/* Olive-tinted inset (the reference's reuse panel). */
+.studio-card-olive {
+  border-radius: 15px;
+  background-color: #e6e9d8;
+  color: #1b1d19;
+}
+
+.dark .studio-card-olive {
+  background-color: #2c3026;
+  color: #f6f5ef;
+}
+
+/* Text input / select / textarea. */
+.studio-input {
+  width: 100%;
+  border: 1px solid #cecec1;
+  border-radius: 12px;
+  background-color: #fff;
+  padding: 0.5rem 0.8rem;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--studio-ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dark .studio-input {
+  border-color: var(--studio-line);
+  background-color: #1f221c;
+}
+
+.studio-input::placeholder {
+  color: var(--studio-muted);
+}
+
+.studio-input:focus,
+.studio-input:focus-visible {
+  border-color: #6a831d;
+  box-shadow: 0 0 0 3px rgb(132 168 35 / 0.18);
+}
+
+textarea.studio-input {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+/* Input with a leading icon: room on the left for the 16px glyph + 12px offset.
+   Declared after .studio-input so this padding wins over the base shorthand. */
+.studio-input-icon {
+  padding-left: 2.5rem;
+}
+
+.studio-input-icon-right {
+  padding-right: 2.5rem;
+}
+
+/* Data table: hairline rows, mono-style header. */
+.studio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.studio-table thead th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--studio-muted);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--studio-line);
+  background-color: var(--studio-paper);
+}
+
+.studio-table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--studio-line);
+  vertical-align: top;
+}
+
+.studio-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.studio-table tbody tr:hover td {
+  background-color: rgb(27 29 25 / 0.025);
+}
+
+.dark .studio-table tbody tr:hover td {
+  background-color: rgb(246 245 239 / 0.04);
+}
+
+/* Text link: olive, underline slides in on hover. */
+.studio-link {
+  font-weight: 700;
+  color: #546d13;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+}
+
+.studio-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.dark .studio-link {
+  color: var(--studio-acid);
 }

@@ -7,6 +7,9 @@ import { authClient } from "@/lib/auth-client";
 import { AuthCard, FormError, GoogleButton, Spinner, useRedirectIfAuthed } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
 
+const field = "studio-input";
+const label = "studio-label text-[var(--studio-muted)]";
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -36,59 +39,61 @@ function LoginForm() {
   };
 
   return (
-    <div className="px-4 py-16">
-      <AuthCard
-        title="Welcome back"
-        subtitle="Sign in to buy, sell and track your orders."
-        footer={
-          <>
-            New here?{" "}
-            <Link href="/register" className="font-medium text-brand-700 hover:underline">
-              Create an account
-            </Link>
-          </>
-        }
-      >
-        <form onSubmit={submit} className="space-y-4">
-          <FormError message={error} />
+    <div className="studio-wrap py-12 sm:py-16">
+      <div className="mx-auto max-w-md">
+        <AuthCard
+          title="Welcome back."
+          subtitle="Sign in to buy, sell and track your orders."
+          footer={
+            <>
+              New here?{" "}
+              <Link href="/register" className="studio-link">
+                Create an account
+              </Link>
+            </>
+          }
+        >
+          <form onSubmit={submit} className="space-y-4">
+            <FormError message={error} />
 
-          <div className="space-y-1.5">
-            <label htmlFor="email" className="text-sm font-medium">Email</label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800"
-            />
+            <div className="space-y-1.5">
+              <label htmlFor="email" className={label}>Email</label>
+              <input
+                id="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={field}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className={label}>Password</label>
+              <input
+                id="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className={field}
+              />
+            </div>
+
+            <Button type="submit" className="w-full" loading={loading}>
+              Sign in
+            </Button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-ink-400">
+            <span className="h-px flex-1 bg-ink-200 dark:bg-ink-700" /> or <span className="h-px flex-1 bg-ink-200 dark:bg-ink-700" />
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="password" className="text-sm font-medium">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800"
-            />
-          </div>
-
-          <Button type="submit" className="w-full" loading={loading}>
-            Sign in
-          </Button>
-        </form>
-
-        <div className="my-5 flex items-center gap-3 text-xs text-ink-400">
-          <span className="h-px flex-1 bg-ink-200 dark:bg-ink-800" /> or <span className="h-px flex-1 bg-ink-200 dark:bg-ink-800" />
-        </div>
-
-        <GoogleButton />
-      </AuthCard>
+          <GoogleButton />
+        </AuthCard>
+      </div>
     </div>
   );
 }

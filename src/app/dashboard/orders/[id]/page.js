@@ -64,7 +64,7 @@ function OrderDetail({ id }) {
     return (
       <div className="rounded-2xl border border-dashed border-ink-200 p-10 text-center dark:border-ink-800">
         <p className="text-ink-500">We could not load that order.</p>
-        <Link href="/dashboard/orders" className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">
+        <Link href="/dashboard/orders" className="studio-link mt-3 inline-block text-sm">
           Back to orders
         </Link>
       </div>
@@ -82,8 +82,8 @@ function OrderDetail({ id }) {
 
       <header className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Order #{order._id.slice(-6).toUpperCase()}</h1>
-          <p className="mt-1 text-sm text-ink-500">Placed {formatDate(order.createdAt)}</p>
+          <p className="studio-label text-[var(--studio-muted)]">Placed {formatDate(order.createdAt)}</p>
+          <h1 className="studio-h1 mt-2">Order #{order._id.slice(-6).toUpperCase()}</h1>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone={STATUS_TONE[order.orderStatus] ?? "neutral"}>{order.orderStatus}</Badge>
@@ -94,7 +94,7 @@ function OrderDetail({ id }) {
       {!cancelled && <OrderTimeline order={order} />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+        <section className="studio-card p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">Items</h2>
           <ul className="mt-3 divide-y divide-ink-100 dark:divide-ink-800">
             {order.items.map((item) => (
@@ -125,7 +125,7 @@ function OrderDetail({ id }) {
         </section>
 
         <div className="space-y-4">
-          <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+          <section className="studio-card p-5">
             <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
               <MapPin className="size-4" aria-hidden /> Delivery
             </h2>
@@ -133,7 +133,7 @@ function OrderDetail({ id }) {
             <p className="text-sm text-ink-500">{order.buyerInfo?.phone}</p>
           </section>
 
-          <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+          <section className="studio-card p-5">
             <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
               <Receipt className="size-4" aria-hidden /> Payment
             </h2>
@@ -173,7 +173,7 @@ function OrderDetail({ id }) {
           )}
 
           {order.dispute ? (
-            <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+            <section className="studio-card p-5">
               <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
                 <Flag className="size-4" aria-hidden /> Problem reported
               </h2>
@@ -199,7 +199,7 @@ function OrderDetail({ id }) {
               )}
             </section>
           ) : canBuyerDispute(order) ? (
-            <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+            <section className="studio-card p-5">
               <h2 className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-500">
                 <Flag className="size-4" aria-hidden /> Something wrong?
               </h2>
@@ -216,7 +216,7 @@ function OrderDetail({ id }) {
                     <select
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+                      className="studio-input"
                     >
                       {DISPUTE_REASONS.map((r) => (
                         <option key={r} value={r}>
@@ -235,7 +235,7 @@ function OrderDetail({ id }) {
                       value={details}
                       onChange={(e) => setDetails(e.target.value)}
                       placeholder="What should the admin know?"
-                      className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900"
+                      className="studio-input"
                     />
                   </label>
                   <div className="flex gap-2">

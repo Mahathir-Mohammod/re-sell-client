@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useCart } from "@/providers/CartProvider";
 import { createPaymentIntent } from "@/lib/api/orders";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { cn, formatPrice } from "@/lib/utils";
 
 const stripePromise = loadStripe(
@@ -17,7 +18,9 @@ const stripePromise = loadStripe(
 );
 
 const field =
-  "w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800";
+  "studio-input";
+const label =
+  "studio-label text-[var(--studio-muted)]";
 
 function PaymentFields({ amountCents }) {
   const stripe = useStripe();
@@ -60,9 +63,9 @@ function PaymentFields({ amountCents }) {
         </p>
       )}
 
-      <div className="flex items-center justify-between text-sm text-ink-500">
-        <span>Total charged</span>
-        <span className="font-semibold text-ink-900 dark:text-white">{formatPrice(amountCents / 100)}</span>
+      <div className="flex items-center justify-between border-t border-[var(--studio-line)] pt-3 text-sm">
+        <span className="text-ink-500">Total charged</span>
+        <span className="studio-display text-lg font-bold">{formatPrice(amountCents / 100)}</span>
       </div>
 
       <Button type="submit" size="lg" className="w-full" loading={submitting} disabled={!stripe || !elements}>
@@ -119,12 +122,12 @@ export function CheckoutClient() {
 
   if (lines.length === 0 && !clientSecret) {
     return (
-      <div className="rounded-2xl border border-dashed border-ink-200 p-12 text-center dark:border-ink-800">
-        <p className="text-ink-500">Your cart is empty.</p>
-        <Link href="/products" className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">
-          Browse products →
-        </Link>
-      </div>
+      <EmptyState
+        icon={ShoppingBag}
+        title="Your cart is empty"
+        description="Add something before checking out."
+        action={<ButtonLink href="/products" className="mt-4">Browse products</ButtonLink>}
+      />
     );
   }
 
@@ -133,20 +136,33 @@ export function CheckoutClient() {
       <div>
         {clientSecret ? (
           <>
-            <h2 className="mb-4 text-lg font-semibold">Card details</h2>
+            <h2 className="studio-h2 mb-4">Card details</h2>
             <Elements
               stripe={stripePromise}
-              options={{ clientSecret, appearance: { theme: "stripe" } }}
+              options={{
+                clientSecret,
+                appearance: {
+                  theme: "stripe",
+                  variables: {
+                    colorPrimary: "#4a6312",
+                    colorBackground: "#ffffff",
+                    colorText: "#1b1d19",
+                    colorDanger: "#9c2f21",
+                    fontFamily: '"Studio Sans", system-ui, sans-serif',
+                    borderRadius: "12px",
+                  },
+                },
+              }}
             >
               <PaymentFields amountCents={amountCents} />
             </Elements>
           </>
         ) : (
           <form onSubmit={startPayment} className="space-y-4">
-            <h2 className="text-lg font-semibold">Delivery details</h2>
+            <h2 className="studio-h2">Delivery details</h2>
 
             <div className="space-y-1.5">
-              <label htmlFor="address" className="text-sm font-medium">Delivery address</label>
+              <label htmlFor="address" className={label}>Delivery address</label>
               <textarea
                 id="address"
                 rows={3}
@@ -155,11 +171,11 @@ export function CheckoutClient() {
                 placeholder="Street, city, postal code"
                 className={field}
               />
-              {errors.address && <p className="text-xs text-red-600">{errors.address}</p>}
+              {errors.address && <p className="text-xs font-semibold text-red-700">{errors.address}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="phone" className="text-sm font-medium">Phone</label>
+              <label htmlFor="phone" className={label}>Phone</label>
               <input
                 id="phone"
                 type="tel"
@@ -168,7 +184,7 @@ export function CheckoutClient() {
                 placeholder="+1 555 000 0000"
                 className={field}
               />
-              {errors.phone && <p className="text-xs text-red-600">{errors.phone}</p>}
+              {errors.phone && <p className="text-xs font-semibold text-red-700">{errors.phone}</p>}
             </div>
 
             <Button type="submit" size="lg" className="w-full" loading={creating}>
@@ -178,31 +194,33 @@ export function CheckoutClient() {
         )}
       </div>
 
-      <aside className="h-fit rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">Order summary</h2>
+      <aside className="studio-card-olive h-fit p-5">
+        <h2 className="studio-label">Order summary</h2>
         <ul className="mt-3 space-y-3">
           {lines.map((item) => (
             <li key={item.productId} className={cn("flex items-start justify-between gap-3 text-sm")}>
               <span className="min-w-0">
-                <span className="line-clamp-1">{item.title}</span>
-                <span className="text-xs text-ink-500">x{item.quantity}</span>
+                <span className="line-clamp-1 font-semibold">{item.title}</span>
+                <span className="text-xs text-[#4e5640] dark:text-ink-200">x{item.quantity}</span>
               </span>
-              <span className="whitespace-nowrap font-medium">{formatPrice(item.price * item.quantity)}</span>
+              <span className="whitespace-nowrap font-semibold tabular-nums">{formatPrice(item.price * item.quantity)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-1 border-t border-ink-200 pt-3 text-sm dark:border-ink-800">
+        <div className="mt-4 space-y-1 border-t border-[#1b1d19]/15 pt-3 text-sm dark:border-white/15">
           <div className="flex justify-between">
-            <span className="text-ink-500">Subtotal</span>
+            <span className="text-[#4e5640] dark:text-ink-200">Subtotal</span>
             <span>{formatPrice(total)}</span>
           </div>
-          <div className="flex justify-between text-ink-500">
+          <div className="flex justify-between text-[#4e5640] dark:text-ink-200">
             <span>Delivery</span>
             <span>added per seller at payment</span>
           </div>
-          <div className="mt-2 flex justify-between text-base font-semibold">
-            <span>Total</span>
-            <span>{clientSecret ? formatPrice(amountCents / 100) : formatPrice(total)}</span>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="studio-label">Total</span>
+            <span className="studio-display text-lg font-bold">
+              {clientSecret ? formatPrice(amountCents / 100) : formatPrice(total)}
+            </span>
           </div>
         </div>
       </aside>

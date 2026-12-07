@@ -20,7 +20,7 @@ const schema = z.object({
 });
 
 const field =
-  "w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800";
+  "studio-input";
 
 function Profile() {
   const { user, role } = useAuth();
@@ -63,14 +63,12 @@ function Profile() {
   return (
     <div className="max-w-2xl">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          How you appear to other people on ReSell Hub. <Badge tone="brand">{role ?? "buyer"}</Badge>
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">How you appear to other people on ReSell Hub. <Badge tone="brand">{role ?? "buyer"}</Badge></p>
+        <h1 className="studio-h1 mt-2">Profile</h1>
       </header>
 
       <form
-        className="space-y-4 rounded-2xl border border-ink-200 p-5 dark:border-ink-800"
+        className="studio-card space-y-4 p-5"
         onSubmit={handleSubmit((values) => save.mutate(values))}
       >
         <label className="block text-sm">

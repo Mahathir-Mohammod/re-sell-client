@@ -28,6 +28,30 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { STATUS_TONE } from "@/lib/orderStatus";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+const intro = {
+  buyer: "Your orders and payments at a glance.",
+  seller: "Your listings, orders and earnings at a glance.",
+  admin: "Everything happening on the marketplace, at a glance.",
+};
+
+// Reference .community-card: hairline card with a lime icon tile.
+const tile = "grid size-10 shrink-0 place-items-center rounded-full bg-brand-200 text-ink-900";
+const cardTitle = "studio-h2";
+
+function ActionCard({ href, icon: Icon, title, copy }) {
+  return (
+    <Link href={href} className="studio-card group flex items-start gap-3 p-4 transition-colors hover:border-ink-900">
+      <span className={tile}>
+        <Icon className="size-4" aria-hidden />
+      </span>
+      <span className="min-w-0">
+        <span className="studio-display block font-bold group-hover:underline group-hover:underline-offset-4">{title}</span>
+        <span className="mt-0.5 block text-sm text-ink-500">{copy}</span>
+      </span>
+    </Link>
+  );
+}
+
 export default function DashboardOverview() {
   const { user, role } = useAuth();
   const queryClient = useQueryClient();
@@ -78,16 +102,14 @@ export default function DashboardOverview() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Hi {user?.name?.split(" ")[0]}</h1>
-        <p className="mt-1 text-ink-500">
-          {isAdmin
-            ? "Everything happening on the marketplace, at a glance."
-            : isSeller
-              ? "Your listings, orders and earnings at a glance."
-              : "Your orders and payments at a glance."}
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">Overview</p>
+        <h1 className="studio-h1 mt-2">
+          Hi {user?.name?.split(" ")[0]}
+          <span className="text-[#4e5640] dark:text-brand-300">.</span>
+        </h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-ink-500">{intro[role] ?? intro.buyer}</p>
       </div>
 
       {isBuyer && (
@@ -104,7 +126,7 @@ export default function DashboardOverview() {
             value={buyerWishlist.data?.meta.total ?? 0}
             hint="saved items"
             icon={Heart}
-            tone="amber"
+            tone="neutral"
             loading={buyerWishlist.isLoading}
           />
           <StatCard
@@ -119,10 +141,10 @@ export default function DashboardOverview() {
       )}
 
       {isBuyer && (
-        <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+        <section className="studio-card p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold">Recent purchases</h2>
-            <Link href="/dashboard/orders" className="text-sm font-medium text-brand-700 hover:underline">
+            <h2 className={cardTitle}>Recent purchases</h2>
+            <Link href="/dashboard/orders" className="studio-link text-sm">
               All orders
             </Link>
           </div>
@@ -136,25 +158,22 @@ export default function DashboardOverview() {
           ) : recentOrders.length === 0 ? (
             <p className="mt-3 text-sm text-ink-500">
               No purchases yet.{" "}
-              <Link href="/products" className="font-medium text-brand-700 hover:underline">
+              <Link href="/products" className="studio-link">
                 Browse products
               </Link>
             </p>
           ) : (
-            <ul className="mt-2 divide-y divide-ink-100 dark:divide-ink-800">
+            <ul className="mt-2 divide-y divide-[var(--studio-line)]">
               {recentOrders.map((order) => (
-                <li key={order._id} className="flex flex-wrap items-center gap-3 py-2.5">
-                  <Link
-                    href={`/dashboard/orders/${order._id}`}
-                    className="min-w-0 flex-1 font-medium hover:text-brand-700"
-                  >
+                <li key={order._id} className="flex flex-wrap items-center gap-3 py-3">
+                  <Link href={`/dashboard/orders/${order._id}`} className="min-w-0 flex-1 font-semibold hover:underline hover:underline-offset-4">
                     <span className="line-clamp-1">
                       {order.items?.map((i) => i.title).join(", ") || "Order"}
                     </span>
-                    <span className="mt-0.5 block text-xs text-ink-500">{formatDate(order.createdAt)}</span>
+                    <span className="mt-0.5 block text-xs font-normal text-ink-500">{formatDate(order.createdAt)}</span>
                   </Link>
                   <Badge tone={STATUS_TONE[order.orderStatus] ?? "neutral"}>{order.orderStatus}</Badge>
-                  <span className="w-20 text-right font-semibold tabular-nums">{formatPrice(order.total)}</span>
+                  <span className="studio-display w-20 text-right font-bold tabular-nums">{formatPrice(order.total)}</span>
                 </li>
               ))}
             </ul>
@@ -197,9 +216,9 @@ export default function DashboardOverview() {
           </div>
 
           {sellerStats.data?.pendingOrders > 0 && (
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+            <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
               {sellerStats.data.pendingOrders} order(s) need your action.{" "}
-              <Link href="/dashboard/seller/manage-orders" className="font-medium underline">
+              <Link href="/dashboard/seller/manage-orders" className="font-bold underline underline-offset-4">
                 Review now
               </Link>
             </p>
@@ -257,14 +276,14 @@ export default function DashboardOverview() {
       )}
 
       {isBuyer && (
-        <section className="rounded-2xl border border-ink-200 p-6 dark:border-ink-800">
+        <section className="studio-card-olive p-6">
           <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-200 text-ink-900">
               <Store className="size-5" aria-hidden />
             </span>
             <div>
-              <h2 className="font-semibold">Start selling</h2>
-              <p className="mt-1 text-sm text-ink-500">
+              <h2 className={cardTitle}>Start selling.</h2>
+              <p className="mt-1 text-sm text-[#4e5640] dark:text-ink-200">
                 Turn your account into a seller account and list your first item.
               </p>
             </div>
@@ -276,19 +295,19 @@ export default function DashboardOverview() {
       )}
 
       {(isSeller || isAdmin) && (
-        <section className="rounded-2xl border border-ink-200 p-6 dark:border-ink-800">
+        <section className="studio-card-olive p-6">
           <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-200 text-ink-900">
               <PackagePlus className="size-5" aria-hidden />
             </span>
             <div>
-              <h2 className="font-semibold">Sell an item</h2>
-              <p className="mt-1 text-sm text-ink-500">Listings go live after a quick review.</p>
+              <h2 className={cardTitle}>Sell an item.</h2>
+              <p className="mt-1 text-sm text-[#4e5640] dark:text-ink-200">Listings go live after a quick review.</p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
             <ButtonLink href="/dashboard/seller/add-product">Add product</ButtonLink>
-            <ButtonLink href="/dashboard/seller/my-products" variant="outline">
+            <ButtonLink href="/dashboard/seller/my-products" variant="secondary">
               My listings
             </ButtonLink>
           </div>
@@ -297,65 +316,49 @@ export default function DashboardOverview() {
 
       {isSeller && (
         <section className="grid gap-3 sm:grid-cols-2">
-          <Link
+          <ActionCard
             href="/dashboard/seller/manage-orders"
-            className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 hover:border-brand-400 dark:border-ink-800"
-          >
-            <Truck className="mt-0.5 size-5 text-brand-700 dark:text-brand-300" aria-hidden />
-            <span>
-              <span className="block font-medium">Manage orders</span>
-              <span className="mt-0.5 block text-sm text-ink-500">Accept, ship and deliver by hand.</span>
-            </span>
-          </Link>
-          <Link
+            icon={Truck}
+            title="Manage orders"
+            copy="Accept, ship and deliver by hand."
+          />
+          <ActionCard
             href="/dashboard/seller/analytics"
-            className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 hover:border-brand-400 dark:border-ink-800"
-          >
-            <BarChart3 className="mt-0.5 size-5 text-brand-700 dark:text-brand-300" aria-hidden />
-            <span>
-              <span className="block font-medium">Sales analytics</span>
-              <span className="mt-0.5 block text-sm text-ink-500">Revenue, units and best performers.</span>
-            </span>
-          </Link>
+            icon={BarChart3}
+            title="Sales analytics"
+            copy="Revenue, units and best performers."
+          />
         </section>
       )}
 
       {isAdmin && (
         <section className="grid gap-3 sm:grid-cols-2">
-          <Link
+          <ActionCard
             href="/dashboard/admin/products"
-            className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 hover:border-brand-400 dark:border-ink-800"
-          >
-            <ShieldAlert className="mt-0.5 size-5 text-brand-700 dark:text-brand-300" aria-hidden />
-            <span>
-              <span className="block font-medium">Moderation queue</span>
-              <span className="mt-0.5 block text-sm text-ink-500">Approve or reject new seller listings.</span>
-            </span>
-          </Link>
-          <Link
+            icon={ShieldAlert}
+            title="Moderation queue"
+            copy="Approve or reject new seller listings."
+          />
+          <ActionCard
             href="/dashboard/orders"
-            className="flex items-start gap-3 rounded-2xl border border-ink-200 p-4 hover:border-brand-400 dark:border-ink-800"
-          >
-            <ShoppingBag className="mt-0.5 size-5 text-brand-700 dark:text-brand-300" aria-hidden />
-            <span>
-              <span className="block font-medium">Your own purchases</span>
-              <span className="mt-0.5 block text-sm text-ink-500">Admins can buy and sell too.</span>
-            </span>
-          </Link>
+            icon={ShoppingBag}
+            title="Your own purchases"
+            copy="Admins can buy and sell too."
+          />
         </section>
       )}
 
-      <section className="rounded-2xl border border-ink-200 p-6 dark:border-ink-800">
-        <h2 className="font-semibold">Buying</h2>
+      <section className="studio-card p-6">
+        <h2 className={cardTitle}>Buying</h2>
         <p className="mt-1 text-sm text-ink-500">Orders and payments are listed under your dashboard.</p>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <ButtonLink href="/dashboard/orders" variant="outline" size="sm">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <ButtonLink href="/dashboard/orders" variant="secondary" size="sm">
             My orders
           </ButtonLink>
-          <ButtonLink href="/dashboard/payments" variant="outline" size="sm">
+          <ButtonLink href="/dashboard/payments" variant="secondary" size="sm">
             Payment history
           </ButtonLink>
-          <Link href="/products" className="mt-1 text-sm font-medium text-brand-700 hover:underline">
+          <Link href="/products" className="studio-link text-sm">
             Browse products →
           </Link>
         </div>

@@ -66,7 +66,7 @@ export function ReviewForm({ productId }) {
   if (!isAuthenticated || !target) {
     if (already) {
       return (
-        <p className="rounded-xl bg-ink-50 px-3 py-2 text-sm text-ink-500 dark:bg-ink-800">
+        <p className="rounded-xl bg-brand-200/40 px-3 py-2 text-sm text-ink-700 dark:bg-brand-200/10 dark:text-ink-100">
           You already reviewed this item — thanks.
         </p>
       );
@@ -76,7 +76,7 @@ export function ReviewForm({ productId }) {
 
   return (
     <form
-      className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800"
+      className="studio-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (!rating) {
@@ -86,7 +86,7 @@ export function ReviewForm({ productId }) {
         submit.mutate();
       }}
     >
-      <h3 className="font-semibold">How was this item?</h3>
+      <h3 className="studio-h2">How was this item?</h3>
       <p className="mt-0.5 text-xs text-ink-500">
         You can review this because your order was delivered.
       </p>
@@ -96,7 +96,7 @@ export function ReviewForm({ productId }) {
       </div>
 
       <label className="mt-3 block text-sm">
-        <span className="mb-1 block font-medium">
+        <span className="studio-label mb-1.5 block text-[var(--studio-muted)]">
           Comment <span className="font-normal text-ink-500">(optional)</span>
         </span>
         <textarea
@@ -105,7 +105,7 @@ export function ReviewForm({ productId }) {
           rows={3}
           maxLength={1000}
           placeholder="Was it as described? How was the seller?"
-          className="w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800"
+          className="studio-input"
         />
       </label>
 
@@ -119,7 +119,7 @@ export function ReviewForm({ productId }) {
 export function ReviewList({ reviews = [] }) {
   if (!reviews.length) {
     return (
-      <p className="rounded-2xl border border-dashed border-ink-200 px-4 py-8 text-center text-sm text-ink-500 dark:border-ink-800">
+      <p className="rounded-[15px] border border-dashed border-ink-300 px-4 py-8 text-center text-sm text-ink-500 dark:border-ink-500">
         No reviews yet — be the first once your order arrives.
       </p>
     );
@@ -128,7 +128,7 @@ export function ReviewList({ reviews = [] }) {
   return (
     <ul className="space-y-3">
       {reviews.map((review) => (
-        <li key={review._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+        <li key={review._id} className="studio-card p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium">{review.reviewerInfo?.name ?? "Buyer"}</p>
             <span className="text-xs text-ink-500">{formatDate(review.createdAt)}</span>

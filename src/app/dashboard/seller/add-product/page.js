@@ -15,10 +15,8 @@ export default function AddProductPage() {
     <RequireAuth roles={["seller", "admin"]}>
       <div className="max-w-2xl">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight">Add a product</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            New listings are reviewed before they appear in search.
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">New listings are reviewed before they appear in search.</p>
+          <h1 className="studio-h1 mt-2">Add a product</h1>
         </header>
         <ProductForm categories={categories} />
       </div>

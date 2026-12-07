@@ -72,16 +72,14 @@ function AdminUsers() {
   const items = data?.items ?? [];
 
   const filter =
-    "rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900";
+    "studio-input w-auto py-1.5";
 
   return (
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Manage users</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            {isLoading ? "Loading…" : `${data?.meta.total ?? 0} account(s)`}
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} account(s)`}</p>
+          <h1 className="studio-h1 mt-2">Manage users</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -115,7 +113,7 @@ function AdminUsers() {
       ) : items.length === 0 ? (
         <EmptyState icon={Users} title="No matching users" description="Try a different search or filter." />
       ) : (
-        <div className="hidden overflow-x-auto rounded-2xl border border-ink-200 md:block dark:border-ink-800">
+        <div className="studio-card hidden overflow-x-auto md:block">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-ink-50 text-left text-xs uppercase tracking-wide text-ink-500 dark:bg-ink-900">
               <tr>
@@ -148,7 +146,7 @@ function AdminUsers() {
                           disabled={busy}
                           aria-label={`Role for ${user.email}`}
                           onChange={(e) => update.mutate({ id: user._id, patch: { role: e.target.value } })}
-                          className="rounded-lg border border-ink-200 bg-white px-2 py-1 text-xs dark:border-ink-700 dark:bg-ink-900"
+                          className="studio-input w-auto px-2 py-1 text-xs"
                         >
                           {ROLES.map((r) => (
                             <option key={r} value={r}>{r}</option>
@@ -240,7 +238,7 @@ function AdminUsers() {
           {items.map((user) => {
             const self = user._id === me?.id;
             return (
-              <li key={user._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+              <li key={user._id} className="studio-card p-4">
                 <p className="font-medium">
                   {user.name} {self && <span className="text-xs text-ink-400">(you)</span>}
                 </p>

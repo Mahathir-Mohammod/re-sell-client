@@ -79,11 +79,9 @@ function ModerationQueue() {
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Manage products</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            {isLoading ? "Loading…" : `${data?.meta.total ?? 0} listing(s)`} · seller listings only appear in
-            search once approved
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} listing(s)`} · seller listings only appear in
+              search once approved</p>
+          <h1 className="studio-h1 mt-2">Manage products</h1>
         </div>
         <label className="flex items-center gap-2 text-sm">
           <span className="sr-only">Search listings</span>
@@ -91,7 +89,7 @@ function ModerationQueue() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search title or seller"
-            className="w-56 rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-900"
+            className="studio-input w-56"
           />
         </label>
       </header>
@@ -106,7 +104,7 @@ function ModerationQueue() {
             onClick={() => setTab(value)}
             className={
               tab === value
-                ? "rounded-xl bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+                ? "rounded-full bg-ink-900 px-3 py-1.5 text-sm font-bold text-white dark:bg-brand-200 dark:text-ink-900"
                 : "rounded-xl px-3 py-1.5 text-sm font-medium text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800"
             }
           >
@@ -134,7 +132,7 @@ function ModerationQueue() {
       ) : (
         <ul className="space-y-3">
           {items.map((product) => (
-            <li key={product._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+            <li key={product._id} className="studio-card p-4">
               <div className="flex flex-wrap items-start gap-4">
                 <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-ink-100 dark:bg-ink-800">
                   {product.images?.[0] && (
@@ -235,7 +233,7 @@ function ModerationQueue() {
                       onChange={(e) => setReason(e.target.value)}
                       maxLength={300}
                       placeholder="e.g. photos do not match the item"
-                      className="w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-900"
+                      className="studio-input"
                     />
                   </label>
                   <Button type="submit" size="sm" variant="danger" loading={moderate.isPending}>

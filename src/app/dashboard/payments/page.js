@@ -20,10 +20,8 @@ function PaymentHistory() {
   return (
     <div>
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Payment history</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          {isLoading ? "Loading…" : `${data?.meta.total ?? 0} transaction(s)`}
-        </p>
+        <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} transaction(s)`}</p>
+        <h1 className="studio-h1 mt-2">Payment history</h1>
       </header>
 
       {isLoading ? (
@@ -40,7 +38,7 @@ function PaymentHistory() {
           action={<ButtonLink href="/products" className="mt-4">Browse products</ButtonLink>}
         />
       ) : (
-        <div className="hidden overflow-x-auto rounded-2xl border border-ink-200 md:block dark:border-ink-800">
+        <div className="studio-card hidden overflow-x-auto md:block">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-ink-50 text-left text-xs uppercase tracking-wide text-ink-500 dark:bg-ink-900">
               <tr>
@@ -76,7 +74,7 @@ function PaymentHistory() {
       {!isLoading && payments.length > 0 && (
         <ul className="space-y-3 md:hidden">
           {payments.map((payment) => (
-            <li key={payment._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+            <li key={payment._id} className="studio-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-mono text-xs break-all">{payment.transactionId}</p>

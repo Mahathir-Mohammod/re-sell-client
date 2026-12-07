@@ -55,7 +55,7 @@ export function ReportButton({ productId, productTitle }) {
           onClick={() => setOpen(false)}
         >
           <form
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl dark:bg-ink-900"
+            className="studio-card w-full max-w-md p-5 shadow-[0_20px_90px_-30px_rgb(27_29_25/0.45)]"
             onClick={(event) => event.stopPropagation()}
             onSubmit={(event) => {
               event.preventDefault();
@@ -63,25 +63,25 @@ export function ReportButton({ productId, productTitle }) {
             }}
           >
             <div className="flex items-start justify-between gap-3">
-              <h2 id="report-title" className="font-semibold">
+              <h2 id="report-title" className="studio-h2">
                 Report “{productTitle}”
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="grid size-8 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800"
+                className="grid size-8 place-items-center rounded-full text-ink-500 hover:bg-brand-200 hover:text-ink-900"
               >
                 <X className="size-4" aria-hidden />
               </button>
             </div>
 
             <label className="mt-4 block text-sm">
-              <span className="mb-1 block font-medium">Why are you reporting it?</span>
+              <span className="studio-label mb-1.5 block text-[var(--studio-muted)]">Why are you reporting it?</span>
               <select
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
-                className="w-full rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-800"
+                className="studio-input"
               >
                 {REPORT_REASONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -92,7 +92,7 @@ export function ReportButton({ productId, productTitle }) {
             </label>
 
             <label className="mt-3 block text-sm">
-              <span className="mb-1 block font-medium">
+              <span className="studio-label mb-1.5 block text-[var(--studio-muted)]">
                 Anything else? <span className="font-normal text-ink-500">(optional)</span>
               </span>
               <textarea
@@ -101,7 +101,7 @@ export function ReportButton({ productId, productTitle }) {
                 rows={3}
                 maxLength={500}
                 placeholder="Add details that would help an admin review this"
-                className="w-full rounded-xl border border-ink-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-ink-700 dark:bg-ink-800"
+                className="studio-input"
               />
             </label>
 

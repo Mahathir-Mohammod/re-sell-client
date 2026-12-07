@@ -17,38 +17,40 @@ export default function Error({ error, reset }) {
   const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
 
   return (
-    <div className="mx-auto grid max-w-xl place-items-center px-4 py-24 text-center">
-      <span className="grid size-14 place-items-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300">
-        <TriangleAlert className="size-7" aria-hidden />
-      </span>
+    <div className="studio-wrap">
+      <div className="mx-auto grid max-w-xl place-items-center py-24 text-center">
+        <span className="grid size-14 place-items-center rounded-full bg-red-50 text-red-700 dark:bg-red-900/30">
+          <TriangleAlert className="size-7" aria-hidden />
+        </span>
 
-      <h1 className="mt-5 text-2xl font-bold tracking-tight">Something went wrong</h1>
-      <p className="mt-2 text-sm text-ink-500">
-        {isOffline
-          ? "You look offline. Check your connection and try again."
-          : "This page could not load. The API may be waking up — a retry usually fixes it."}
-      </p>
+        <h1 className="studio-h1 mt-5">Something went wrong.</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-ink-500">
+          {isOffline
+            ? "You look offline. Check your connection and try again."
+            : "This page could not load. The API may be waking up — a retry usually fixes it."}
+        </p>
 
-      {error?.digest && (
-        <p className="mt-3 font-mono text-xs text-ink-400">Reference: {error.digest}</p>
-      )}
+        {error?.digest && (
+          <p className="mt-3 font-mono text-xs text-ink-400">Reference: {error.digest}</p>
+        )}
 
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button onClick={() => reset()}>
-          <RotateCw className="size-4" aria-hidden /> Try again
-        </Button>
-        <ButtonLink href="/" variant="outline">
-          Back home
-        </ButtonLink>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button onClick={() => reset()}>
+            <RotateCw className="size-4" aria-hidden /> Try again
+          </Button>
+          <ButtonLink href="/" variant="secondary">
+            Back home
+          </ButtonLink>
+        </div>
+
+        <p className="mt-6 text-xs text-ink-400">
+          Still stuck?{" "}
+          <Link href="/products" className="studio-link">
+            Browse products
+          </Link>{" "}
+          while we sort it out.
+        </p>
       </div>
-
-      <p className="mt-6 text-xs text-ink-400">
-        Still stuck?{" "}
-        <Link href="/products" className="font-medium text-brand-700 hover:underline">
-          Browse products
-        </Link>{" "}
-        while we sort it out.
-      </p>
     </div>
   );
 }

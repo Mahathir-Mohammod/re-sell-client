@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ACTION_LABEL, ORDER_STATUS, PAYMENT_STATUS, sellerNextStatuses } from "@/lib/orderStatus";
 
 const filter =
-  "rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900";
+  "studio-input w-auto py-1.5";
 
 function ManageOrders() {
   const queryClient = useQueryClient();
@@ -71,11 +71,9 @@ function ManageOrders() {
     <div>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Manage orders</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            {isLoading ? "Loading…" : `${data?.meta.total ?? 0} incoming order(s)`} · accept, process, ship and
-            deliver
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} incoming order(s)`} · accept, process, ship and
+              deliver</p>
+          <h1 className="studio-h1 mt-2">Manage orders</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +127,7 @@ function ManageOrders() {
               aria-expanded={selectedId === order._id}
               aria-controls="seller-order-timeline"
               onClick={() => setTimelineId((current) => (current === order._id ? null : order._id))}
-              className="rounded-xl border border-ink-200 px-2.5 py-1.5 text-xs font-semibold hover:bg-ink-100 dark:border-ink-700 dark:hover:bg-ink-800"
+              className="rounded-full border border-ink-300 px-2.5 py-1.5 text-xs font-bold hover:border-ink-900 hover:bg-brand-200 dark:border-ink-500"
             >
               {selectedId === order._id ? "Hide timeline" : "View timeline"}
             </button>,
@@ -183,7 +181,7 @@ function ManageOrders() {
             <button
               type="button"
               onClick={() => setTimelineId(null)}
-              className="text-sm font-medium text-brand-700 hover:underline"
+              className="studio-link text-sm"
             >
               Close timeline
             </button>

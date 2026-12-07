@@ -37,10 +37,8 @@ function BuyerOrders() {
     <div>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My orders</h1>
-          <p className="mt-1 text-sm text-ink-500">
-            {isLoading ? "Loading…" : `${data?.meta.total ?? 0} order(s)`}
-          </p>
+          <p className="studio-label text-[var(--studio-muted)]">{isLoading ? "Loading…" : `${data?.meta.total ?? 0} order(s)`}</p>
+          <h1 className="studio-h1 mt-2">My orders</h1>
         </div>
 
         <label className="flex items-center gap-2 text-sm">
@@ -48,7 +46,7 @@ function BuyerOrders() {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="rounded-xl border border-ink-200 bg-white px-3 py-1.5 text-sm dark:border-ink-700 dark:bg-ink-900"
+            className="studio-input w-auto py-1.5"
           >
             <option value="">All</option>
             {["pending", "accepted", "processing", "shipped", "delivered", "cancelled", "rejected"].map((s) => (
@@ -74,7 +72,7 @@ function BuyerOrders() {
       ) : (
         <ul className="space-y-3">
           {orders.map((order) => (
-            <li key={order._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+            <li key={order._id} className="studio-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <Link href={`/dashboard/orders/${order._id}`} className="font-medium hover:text-brand-700">

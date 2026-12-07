@@ -25,42 +25,42 @@ export function OrdersTable({ orders, party = "buyer", actions, linkTo }) {
   return (
     <>
       {/* desktop / tablet */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-ink-200 md:block dark:border-ink-800">
-        <table className="w-full min-w-[880px] text-sm">
-          <thead className="bg-ink-50 text-left text-xs uppercase tracking-wide text-ink-500 dark:bg-ink-900">
+      <div className="studio-card hidden overflow-x-auto md:block">
+        <table className="studio-table min-w-[880px]">
+          <thead>
             <tr>
-              <th scope="col" className="px-4 py-3">Order</th>
-              <th scope="col" className="px-4 py-3">{party === "buyer" ? "Buyer" : "Seller"}</th>
-              <th scope="col" className="px-4 py-3">Placed</th>
-              <th scope="col" className="px-4 py-3">Status</th>
-              <th scope="col" className="px-4 py-3">Payment</th>
-              <th scope="col" className="px-4 py-3 text-right">Total</th>
-              <th scope="col" className="px-4 py-3 text-right">Actions</th>
+              <th scope="col">Order</th>
+              <th scope="col">{party === "buyer" ? "Buyer" : "Seller"}</th>
+              <th scope="col">Placed</th>
+              <th scope="col">Status</th>
+              <th scope="col">Payment</th>
+              <th scope="col" className="text-right">Total</th>
+              <th scope="col" className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
+          <tbody>
             {orders.map((order) => {
               const person = party === "buyer" ? order.buyerInfo : order.sellerInfo;
               return (
                 <tr key={order._id} className="align-top">
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap">
                     {linkTo ? (
-                      <Link href={linkTo(order)} className="font-medium hover:text-brand-700">
+                      <Link href={linkTo(order)} className="studio-display font-bold hover:underline hover:underline-offset-4">
                         {title(order)}
                       </Link>
                     ) : (
-                      <span className="font-medium">{title(order)}</span>
+                      <span className="studio-display font-bold">{title(order)}</span>
                     )}
-                    <p className="mt-1 font-mono text-[11px] text-ink-400">
+                    <p className="studio-label mt-1 text-[var(--studio-muted)]">
                       #{order._id.slice(-8)} · {units(order)} item(s)
                     </p>
                   </td>
-                  <td className="px-4 py-3">
-                    <p className="truncate">{person?.name ?? "—"}</p>
+                  <td>
+                    <p className="truncate font-semibold">{person?.name ?? "—"}</p>
                     <p className="text-xs text-ink-500">{person?.email ?? ""}</p>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">{formatDate(order.createdAt)}</td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap">{formatDate(order.createdAt)}</td>
+                  <td>
                     <Badge tone={STATUS_TONE[order.orderStatus] ?? "neutral"}>{order.orderStatus}</Badge>
                     {order.dispute && (
                       <span className="mt-1 block">
@@ -68,11 +68,11 @@ export function OrdersTable({ orders, party = "buyer", actions, linkTo }) {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <Badge tone={paymentTone(order.paymentStatus)}>{order.paymentStatus}</Badge>
                   </td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums">{formatPrice(order.total)}</td>
-                  <td className="px-4 py-3">
+                  <td className="studio-display text-right font-bold tabular-nums">{formatPrice(order.total)}</td>
+                  <td>
                     <div className="flex flex-wrap justify-end gap-1.5">{actions?.(order)}</div>
                   </td>
                 </tr>
@@ -87,16 +87,16 @@ export function OrdersTable({ orders, party = "buyer", actions, linkTo }) {
         {orders.map((order) => {
           const person = party === "buyer" ? order.buyerInfo : order.sellerInfo;
           return (
-            <li key={order._id} className="rounded-2xl border border-ink-200 p-4 dark:border-ink-800">
+            <li key={order._id} className="studio-card p-4">
               <div className="flex items-start justify-between gap-3">
                 {linkTo ? (
-                  <Link href={linkTo(order)} className="min-w-0 font-medium hover:text-brand-700">
+                  <Link href={linkTo(order)} className="studio-display min-w-0 font-bold hover:underline hover:underline-offset-4">
                     <span className="line-clamp-2">{title(order)}</span>
                   </Link>
                 ) : (
-                  <span className="line-clamp-2 min-w-0 font-medium">{title(order)}</span>
+                  <span className="studio-display line-clamp-2 min-w-0 font-bold">{title(order)}</span>
                 )}
-                <span className="shrink-0 font-semibold tabular-nums">{formatPrice(order.total)}</span>
+                <span className="studio-display shrink-0 font-bold tabular-nums">{formatPrice(order.total)}</span>
               </div>
 
               <p className="mt-1 truncate text-xs text-ink-500">

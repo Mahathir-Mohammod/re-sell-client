@@ -1,27 +1,31 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+// Shapes follow the approved reference: 44px pill, 1px ink border, 700 weight.
+// `primary` is the ink button; `acid` is the lime highlight (reference .button.acid).
 const variants = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500",
-  secondary: "bg-ink-900 text-white hover:bg-ink-800 focus-visible:ring-ink-700",
+  primary: "border-ink-900 bg-ink-900 text-white hover:bg-[#383c31] focus-visible:ring-ink-700",
+  acid: "border-transparent bg-brand-200 text-ink-900 hover:bg-[#e1ff8a] focus-visible:ring-brand-500",
+  secondary: "border-ink-900 bg-transparent text-ink-900 hover:bg-brand-200 focus-visible:ring-ink-700",
   outline:
-    "border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 focus-visible:ring-brand-500 dark:border-ink-700 dark:bg-transparent dark:text-ink-100 dark:hover:bg-ink-800",
-  ghost: "text-ink-600 hover:bg-ink-100 focus-visible:ring-ink-400 dark:text-ink-300 dark:hover:bg-ink-800",
-  danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
+    "border-ink-300 bg-transparent text-ink-800 hover:border-ink-900 hover:bg-brand-200 hover:text-ink-900 focus-visible:ring-ink-500 dark:border-ink-500 dark:text-ink-100 dark:hover:border-ink-100",
+  ghost: "border-transparent bg-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-ink-400 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-white",
+  danger: "border-transparent bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-500",
 };
 
 const sizes = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-base",
+  sm: "min-h-9 px-3.5 text-[13px]",
+  md: "min-h-11 px-5 text-sm",
+  lg: "min-h-12 px-6 text-base",
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full border font-bold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Button({ variant = "primary", size = "md", className, loading, children, ...props }) {
   return (
     <button
+      type={props.type ?? "button"}
       className={cn(base, variants[variant], sizes[size], className)}
       disabled={loading || props.disabled}
       {...props}
