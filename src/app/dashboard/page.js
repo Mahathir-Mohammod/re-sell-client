@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   BarChart3,
+  ClipboardList,
   DollarSign,
   Flag,
   Heart,
@@ -24,7 +25,8 @@ import { fetchAdminStats } from "@/lib/api/admin";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { formatPrice } from "@/lib/utils";
+import { STATUS_TONE } from "@/lib/orderStatus";
+import { formatDate, formatPrice } from "@/lib/utils";
 
 export default function DashboardOverview() {
   const { user, role } = useAuth();
@@ -35,8 +37,9 @@ export default function DashboardOverview() {
   const isAdmin = role === "admin";
 
   const buyerOrders = useQuery({
+    // one request feeds both the Orders count and the recent-purchases list
     queryKey: ["my-orders", "summary"],
-    queryFn: () => fetchMyOrders({ limit: 1 }),
+    queryFn: () => fetchMyOrders({ limit: 5 }),
     enabled: isBuyer,
   });
   const buyerPayments = useQuery({
@@ -60,6 +63,8 @@ export default function DashboardOverview() {
     queryFn: fetchAdminStats,
     enabled: isAdmin,
   });
+
+  const recentOrders = buyerOrders.data?.items ?? [];
 
   const upgrade = useMutation({
     mutationFn: becomeSeller,
@@ -113,6 +118,50 @@ export default function DashboardOverview() {
         </div>
       )}
 
+      {isBuyer && (
+        <section className="rounded-2xl border border-ink-200 p-5 dark:border-ink-800">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-semibold">Recent purchases</h2>
+            <Link href="/dashboard/orders" className="text-sm font-medium text-brand-700 hover:underline">
+              All orders
+            </Link>
+          </div>
+
+          {buyerOrders.isLoading ? (
+            <div className="mt-3 space-y-2">
+              {Array.from({ length: 2 }, (_, i) => (
+                <div key={i} className="h-12 animate-pulse rounded-xl bg-ink-100 dark:bg-ink-800" />
+              ))}
+            </div>
+          ) : recentOrders.length === 0 ? (
+            <p className="mt-3 text-sm text-ink-500">
+              No purchases yet.{" "}
+              <Link href="/products" className="font-medium text-brand-700 hover:underline">
+                Browse products
+              </Link>
+            </p>
+          ) : (
+            <ul className="mt-2 divide-y divide-ink-100 dark:divide-ink-800">
+              {recentOrders.map((order) => (
+                <li key={order._id} className="flex flex-wrap items-center gap-3 py-2.5">
+                  <Link
+                    href={`/dashboard/orders/${order._id}`}
+                    className="min-w-0 flex-1 font-medium hover:text-brand-700"
+                  >
+                    <span className="line-clamp-1">
+                      {order.items?.map((i) => i.title).join(", ") || "Order"}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-ink-500">{formatDate(order.createdAt)}</span>
+                  </Link>
+                  <Badge tone={STATUS_TONE[order.orderStatus] ?? "neutral"}>{order.orderStatus}</Badge>
+                  <span className="w-20 text-right font-semibold tabular-nums">{formatPrice(order.total)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       {isSeller && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -159,7 +208,7 @@ export default function DashboardOverview() {
       )}
 
       {isAdmin && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
           <StatCard
             label="Users"
             value={adminStats.data?.users.total ?? 0}
@@ -171,6 +220,14 @@ export default function DashboardOverview() {
             label="Listings"
             value={adminStats.data?.products.total ?? 0}
             icon={ShoppingBag}
+            tone="neutral"
+            loading={adminStats.isLoading}
+          />
+          <StatCard
+            label="Orders"
+            value={adminStats.data?.orders.total ?? 0}
+            hint="all time"
+            icon={ClipboardList}
             tone="neutral"
             loading={adminStats.isLoading}
           />
