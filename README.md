@@ -20,6 +20,28 @@ ReSell Hub is a second-hand marketplace that helps people find affordable items 
 - Report a listing for admin review.
 - Use the resale price guide to compare current asking prices, not completed sales.
 
+## Folder structure
+
+```text
+re-sell-client/
+├── public/              # Images, fonts, and other static files
+├── scripts/             # Tests and browser checks
+└── src/
+    ├── app/             # Next.js pages, layouts, and routes
+    │   ├── (auth)/      # Login and registration
+    │   ├── (public)/    # Products, categories, and other public pages
+    │   ├── api/auth/    # Better Auth endpoints
+    │   ├── cart/        # Shopping cart
+    │   ├── checkout/    # Stripe checkout
+    │   ├── dashboard/   # Buyer, seller, and admin pages
+    │   ├── payment/     # Payment success page
+    │   └── page.js      # Homepage
+    ├── components/      # Shared UI and feature components
+    ├── hooks/           # React hooks
+    ├── lib/             # API clients, auth setup, and helpers
+    └── providers/       # Auth, cart, theme, and data fetching
+```
+
 ## Run locally
 
 Use Node.js 22 or newer. Copy `.env.local.example` to `.env.local` and set `MONGODB_URI`, `BETTER_AUTH_SECRET`, and the app/API URLs. Start the [backend](https://github.com/Mahathir-Mohammod/re-sell-server#run-locally) with the same MongoDB database. Set the Google OAuth and Stripe test keys from the env template to try those flows.
